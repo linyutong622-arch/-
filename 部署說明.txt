@@ -1,0 +1,7 @@
+StudyFlow 公開網站檔案
+
+入口檔案：index.html
+這份資料夾可用於部署靜態網站。
+
+若要設定程式碼更新後自動重新發布，請建立 GitHub 儲存庫，再於 Cloudflare Pages 選擇「連接 Git 儲存庫」的方式建立專案。
+請勿選擇 Direct Upload，因為 Cloudflare Pages 的 Direct Upload 專案之後不能直接改成 Git 整合專案。
