@@ -192,11 +192,11 @@ const bank=[
 {id:31,category:'字義',prompt:"而庭階寂寂，小鳥時來啄食，人至不「去」",answer:"去：離開",keys:["離開", "離去"],source:"《項脊軒志》"},
 {id:32,category:'字義',prompt:"如有不由此者，在執者「去」，眾以為殃",answer:"去：離開",keys:["離開", "離去"],source:"《諫逐客書》"},
 {id:33,category:'字義',prompt:"不問可否，不論曲直，非秦者「去」，為客者逐",answer:"去：離開",keys:["離開", "離去"],source:"《諫逐客書》"},
-{id:34,category:'字義',prompt:"相「去」萬餘里，各在天一涯",answer:"去：距離",keys:["距離", "相距"],source:"《行行重行行》"},
-{id:36,category:'字義',prompt:"王做其作為，「去」牆數尺，奔而入",answer:"去：距離",keys:["距離", "相距"],source:"《勞山道士》"},
-{id:37,category:'字義',prompt:"其海口「去」閩南之泉州，僅隔一海峽而遙",answer:"去：距離",keys:["距離", "相距"],source:"《鹿港乘桴記》"},
-{id:38,category:'字義',prompt:"項王軍在鴻門下，沛公軍在霸上，相「去」四十里",answer:"去：距離",keys:["距離", "相距"],source:"《鴻門宴》"},
-{id:39,category:'字義',prompt:"海天蒼蒼、海水茫茫，「去」之五里，迴為鹽場",answer:"去：距離",keys:["距離", "相距"],source:"《鹿港乘桴記》"},
+{id:34,category:'字義',prompt:"相「去」萬餘里，各在天一涯",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《行行重行行》"},
+{id:36,category:'字義',prompt:"王做其作為，「去」牆數尺，奔而入",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《勞山道士》"},
+{id:37,category:'字義',prompt:"其海口「去」閩南之泉州，僅隔一海峽而遙",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鹿港乘桴記》"},
+{id:38,category:'字義',prompt:"項王軍在鴻門下，沛公軍在霸上，相「去」四十里",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鴻門宴》"},
+{id:39,category:'字義',prompt:"海天蒼蒼、海水茫茫，「去」之五里，迴為鹽場",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鹿港乘桴記》"},
 {id:40,category:'字義',prompt:"既陳，盡「去」其帑，乃文簿鎖匙耳",answer:"去：除去",keys:["除去", "去除"],source:"《虯髯客傳》"},
 {id:41,category:'字義',prompt:"脫衣「去」帽，乃十八九佳麗人也，素面華衣而拜",answer:"去：除去",keys:["除去", "去除"],source:"《虯髯客傳》"},
 {id:42,category:'字義',prompt:"寄雁傳書「謝」不能",answer:"謝：推辭、拒絕",keys:["推辭", "拒絕"],source:"《寄黃幾復》"},
@@ -257,7 +257,7 @@ const bank=[
 {id:97,category:'字義',prompt:"「其」餒我於月宮，可乎？",answer:"其：表示希望的語氣",keys:["表示希望的語氣","希望的語氣"],source:"《勞山道士》"},
 {id:98,category:'字義',prompt:"「其」皆出於此乎？",answer:"其：推測的語氣",keys:["推測的語氣","推測語氣"],source:"《師說》"},
 {id:99,category:'字義',prompt:"以亂易整，不武。吾「其」還也",answer:"其：還是",keys:["還是"],source:"《燭之武退秦師》"},
-{id:100,category:'字義',prompt:"其門人甚眾，薄暮畢集",answer:"薄：接近",keys:["接近","將近"],source:"《勞山道士》"},
+{id:100,category:'字義',prompt:"其門人甚眾，「薄」暮畢集",answer:"薄：接近",keys:["接近","將近"],source:"《勞山道士》"},
 {id:101,category:'字義',prompt:"不宜妄自菲「薄」，引喻失義",answer:"薄：輕視",keys:["輕視","看輕"],source:"《出師表》"},
 {id:102,category:'字義',prompt:"鄰之厚，君之「薄」也",answer:"薄：少",keys:["少","減少"],source:"《燭之武退秦師》"},
 {id:103,category:'字義',prompt:"位卑則「足」羞，官盛則近諛",answer:"足：十分地、非常",keys:["十分地","非常","十分","很"],source:"《師說》"},
@@ -397,13 +397,29 @@ function init(){
   $('categories').innerHTML=categories.map(c=>`<label class="cat"><input type="checkbox" value="${c}" checked> ${c}</label>`).join('');
   updateCount();
   $('categories').addEventListener('change',updateCount);
+  document.querySelectorAll('input[name="meaningMode"]').forEach(input=>input.addEventListener('change',updateCount));
 }
 function selectAll(v){document.querySelectorAll('#categories input').forEach(x=>x.checked=v);updateCount()}
+function currentMeaningMode(selected){
+  return selected.length===1&&selected[0]==='字義'
+    ?document.querySelector('input[name="meaningMode"]:checked').value
+    :'short';
+}
+function eligibleMeaningPool(mode,pool){
+  if(mode==='meaningChoice') return pool.filter(q=>buildMeaningChoice(q,pool).type==='choice');
+  if(mode==='sameMeaning') return pool.filter(q=>buildSameMeaning(q,pool).type==='choice');
+  return pool;
+}
 function updateCount(){
   const selected=[...document.querySelectorAll('#categories input:checked')].map(x=>x.value);
-  const available=bank.filter(q=>selected.includes(q.category)).length;
-  $('availableCount').textContent=`目前選取範圍有 ${available} 題。`;
   $('meaningModePanel').classList.toggle('hidden',!(selected.length===1 && selected[0]==='字義'));
+  const mode=currentMeaningMode(selected);
+  let availablePool=bank.filter(q=>selected.includes(q.category));
+  if(mode!=='short') availablePool=eligibleMeaningPool(mode,availablePool);
+  const available=availablePool.length;
+  $('availableCount').textContent=mode==='short'
+    ?`目前選取範圍有 ${available} 題。`
+    :`目前符合此測驗方式的題目有 ${available} 題，不會混入簡答題。`;
   const limit=$('questionLimit');limit.max=String(Math.max(available,1));
   if(Number(limit.value)>available) limit.value=available||'';
 }
@@ -466,13 +482,14 @@ function buildSameMeaning(q,pool){
 }
 function startQuiz(){
   const selected=[...document.querySelectorAll('#categories input:checked')].map(x=>x.value);
+  meaningMode=currentMeaningMode(selected);
   let pool=bank.filter(q=>selected.includes(q.category));
-  if(!pool.length){alert('目前選取的類別沒有題目，請重新選擇練習範圍。');return}
+  if(meaningMode!=='short') pool=eligibleMeaningPool(meaningMode,pool);
+  if(!pool.length){alert(meaningMode==='short'?'目前選取的類別沒有題目，請重新選擇練習範圍。':'目前沒有符合此多選測驗方式的題目，請改選其他測驗方式。');return}
   const requested=$('questionLimit').value.trim();
   const count=requested?Number(requested):pool.length;
   if(!Number.isInteger(count)||count<1){alert('請輸入有效的作答題數。');return}
-  if(count>pool.length){alert(`目前題庫只有 ${pool.length} 題，請輸入不超過題庫數量的題數。`);return}
-  meaningMode=selected.length===1&&selected[0]==='字義'?document.querySelector('input[name="meaningMode"]:checked').value:'short';
+  if(count>pool.length){alert(`目前符合條件的題目只有 ${pool.length} 題，請輸入不超過此數量的題數。`);return}
   pool=shuffle(pool).slice(0,count);
   if(meaningMode==='meaningChoice') pool=pool.map(q=>buildMeaningChoice(q,bank.filter(x=>x.category==='字義')));
   if(meaningMode==='sameMeaning') pool=pool.map(q=>buildSameMeaning(q,bank.filter(x=>x.category==='字義')));
