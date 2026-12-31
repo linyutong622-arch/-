@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow｜學習空間</title>
+<style>
+:root{--bg:#f3f6f1;--panel:#fffefa;--ink:#29362f;--muted:#78857b;--line:#dfe7dd;--blue:#557b62;--blue2:#eaf1e9;--green:#4f795c;--red:#bd6260}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 16px}
+.wrap{max-width:760px;margin:auto}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--blue)}
+main{padding:22px 14px 50px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);padding:11px;border-radius:12px;font-weight:700}.tab.active{background:var(--blue2);border-color:#cbd5ff;color:var(--blue)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #26334a08}
+h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px;line-height:1.6}
+.categories{display:grid;grid-template-columns:1fr;gap:9px}.cat{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:9px;align-items:center;font-size:14px}
+input,textarea,select{font:inherit;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{resize:vertical;min-height:76px}
+label.field{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 15px;font-weight:750}
+.primary{background:var(--blue);color:#fff;width:100%}.secondary{background:var(--blue2);color:var(--blue)}.ghost{background:#f0f2f5;color:#465064}.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode label{border:1px solid var(--line);padding:12px;border-radius:12px;display:flex;gap:8px;align-items:flex-start;font-size:14px}.mode input{width:auto;margin-top:4px}
+.hidden{display:none!important}.progress{height:7px;background:#edf0f5;border-radius:9px;overflow:hidden;margin:10px 0 18px}.bar{height:100%;background:var(--blue);transition:width .2s}
+.question{font-size:22px;line-height:1.65;font-weight:750;margin:15px 0}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#f0f2f6;color:#667085}
+.result{border-radius:13px;padding:14px;margin:14px 0;background:#f7f8fa}.correct{color:var(--green)}.wrong{color:var(--red)}
+.answer{font-weight:750;margin-top:7px}.question-item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.small{font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:25px 10px;color:var(--muted)}
+.library-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.library-tile{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff;text-align:left;color:var(--ink);width:100%}
+.library-tile strong{display:block;font-size:16px;margin-bottom:5px}
+.library-tile span{font-size:12px;color:var(--muted);font-weight:500}
+.breadcrumb{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:15px;flex-wrap:wrap}
+.breadcrumb button{padding:0;background:none;color:var(--blue);font-size:13px}
+.reading-card{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;background:#fff}
+.reading-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}
+.reading-prompt{font-size:20px;line-height:1.8;font-weight:750;margin:5px 0 16px}
+.reading-answer{font-size:18px;line-height:1.7;font-weight:750;color:var(--blue);background:var(--blue2);padding:13px 14px;border-radius:11px}
+.reading-source{font-size:13px;color:var(--muted);margin-top:13px}
+.choice-hint{font-size:13px;color:var(--muted);font-weight:700;margin:4px 0 10px}
+.choice-option{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.choice-option.selected{background:var(--blue2);border-color:var(--blue);color:#2448b7}
+.choice-option input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.choice-option .choice-letter{flex:0 0 25px;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#f0f2f5;color:#596273;font-size:12px;font-weight:800}
+.choice-option.selected .choice-letter{background:var(--blue);color:#fff}
+.choice-option .choice-text{line-height:1.6;min-width:0}
+.choice-option:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.library-note{font-size:13px;color:var(--muted);line-height:1.7}
+
+.subject-home{min-height:100vh;padding:38px 18px;background:var(--bg)}
+.subject-home .home-inner{max-width:760px;margin:0 auto;padding-top:9vh}
+.subject-home h1{font-size:30px;margin-bottom:8px}
+.subject-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px;text-align:left}
+.subject-card{min-height:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;text-align:left;color:var(--ink);box-shadow:0 3px 14px #26334a08;width:100%;display:block}
+.subject-card strong{display:block;font-size:18px;margin-bottom:4px;text-align:left}
+.subject-card span{display:block;font-size:13px;color:var(--muted);font-weight:500;text-align:left}
+.subject-subpage{min-height:100vh;padding:34px 16px}
+.subject-subpage .inner{max-width:760px;margin:auto}
+.subject-subpage h1{margin-bottom:8px}
+.subject-subpage .subject-grid{margin-top:22px}
+.subject-subpage .subject-card{min-height:0}
+.home-back{background:#f0f2f5;color:#465064;padding:7px 11px;font-size:12px}
+@media(max-width:430px){.subject-home .home-inner{padding-top:7vh}.subject-card{min-height:0;padding:15px}.subject-card strong{font-size:18px}}
+
+@media(max-width:430px){.library-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.categories{grid-template-columns:1fr}.card{padding:15px}.question{font-size:20px}.mode{grid-template-columns:1fr}}
+.count-options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.count-option{background:#f0f2f5;color:#465064;border:1px solid var(--line);padding:9px 13px;border-radius:10px}.count-option.active{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.civic-q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;text-align:left}.civic-q h3{font-size:16px;line-height:1.65;margin:10px 0;text-align:left}.civic-q p{font-size:14px;line-height:1.7;margin:6px 0;text-align:left}.civic-options{font-size:14px;line-height:1.6;text-align:left}.civic-answer{margin-top:12px;padding:12px;background:#f4f6fa;border-radius:10px;font-size:14px;line-height:1.75;text-align:left}.civic-answer summary{font-weight:750;cursor:pointer;color:var(--blue)}
+.civic-option{display:flex;align-items:flex-start;gap:10px;width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;font-weight:500;line-height:1.6}.civic-option.selected{background:var(--blue2);border-color:var(--blue);color:#2448b7}.civic-option .choice-letter{flex:0 0 25px;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#f0f2f5;color:#596273;font-size:12px;font-weight:800}.civic-option.selected .choice-letter{background:var(--blue);color:#fff}.civic-submit{margin-top:10px;width:100%;background:var(--blue);color:#fff}.civic-feedback{margin-top:10px;padding:11px;border-radius:10px;background:#f4f6fa;line-height:1.7;font-size:14px;text-align:left}
+
+.practice-category-list{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.practice-category{display:block;width:100%;min-height:58px;padding:13px 17px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;color:#252525;text-align:left;font-size:18px;font-weight:600;box-shadow:none}
+.practice-category:focus,.practice-category.active{outline:none;border-color:#777;background:#f7f7f7}
+
+/* Calm reading palette and compact quiz layout */
+body{background:var(--bg);color:var(--ink)}
+header{background:#fbfcf8;border-color:var(--line)}
+.brand span{color:var(--blue)}
+.card{border-color:var(--line);border-radius:13px;padding:15px;box-shadow:0 1px 5px rgba(42,65,46,.035)}
+.tabs{gap:6px}.tab{border-radius:8px;background:#fbfcf8;border-color:var(--line);padding:9px}.tab.active{background:var(--blue2);border-color:#cbd9ca;color:#456b50}
+.primary{background:var(--blue);color:#fff}.secondary{background:var(--blue2);color:#456b50}
+.ghost,.home-back{background:#edf2eb;color:#506553}
+input,textarea,select{border-color:var(--line);border-radius:8px;background:#fffefa}
+input:focus,textarea:focus,select:focus{border-color:#8da993}
+.mode{gap:7px}.mode label{padding:9px 10px;border-radius:8px;border-color:var(--line);background:#fffefa}
+.question{font-size:20px;line-height:1.55;margin:10px 0;font-weight:700}
+#quiz.card{padding:13px 14px}
+#quiz .row{gap:7px;flex-wrap:wrap}
+#quiz .progress{height:5px;margin:8px 0 12px;background:#e8eee6}
+#quiz .bar{background:#668b6d}
+.choice-option{gap:8px;margin:6px 0;padding:9px 10px;border-radius:8px;border-color:#e2e9df;background:#fffefa;line-height:1.5}
+.choice-option.selected{background:#eaf1e9;border-color:#8eaa91;color:#365b3e}
+.choice-option .choice-letter{flex-basis:22px;width:22px;height:22px;border-radius:6px;background:#edf2eb;color:#617362;font-size:11px}
+.choice-option.selected .choice-letter{background:#64866a;color:white}
+.choice-option .choice-text{line-height:1.5;font-size:14px}
+.choice-hint{margin:3px 0 7px;font-size:12px}
+#quiz .actions{margin-top:10px}
+#quiz .primary{padding:10px 13px;border-radius:8px}
+#quiz textarea{min-height:64px;padding:9px 10px}
+.progress{background:#e8eee6}.count-option{background:#edf2eb;color:#506553;border-color:var(--line);padding:8px 11px}.count-option.active{background:#e3eee2;border-color:#91ab92;color:#456b50}
+.practice-category{border-color:var(--line);background:#fffefa;color:var(--ink);border-radius:8px;min-height:50px;padding:11px 14px}
+.practice-category:focus,.practice-category.active{border-color:#9ab29a;background:#edf3eb}
+.library-tile,.reading-card,.question-item{border-color:var(--line);background:#fffefa;border-radius:10px}
+.pill{background:#edf2eb;color:#607365}
+.result{background:#f0f4ed}
+.correct{color:#4f795c}.wrong{color:#bd6260}
+.breadcrumb button{color:#557b62}
+@media(max-width:430px){
+  main{padding:14px 10px 34px}
+  .card{padding:12px}
+  #quiz.card{padding:11px}
+  .question{font-size:18px;line-height:1.55;margin:8px 0}
+  .choice-option{padding:8px 9px;margin:5px 0}
+  .choice-option .choice-text{font-size:13px}
+  .mode label{padding:8px}
+}
+
+/* Layout refinement: quiet reading-list appearance and compact practice controls */
+.card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 4px;margin-bottom:12px}
+#setup.card{padding:8px 4px}
+#libraryPage .card{padding:8px 4px}
+.library-grid{gap:0}
+.library-tile{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:13px 4px}
+.library-tile strong{font-size:15px;font-weight:600;margin:0}
+.reading-card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 3px;margin:0}
+.reading-card:last-child{border-bottom:0}
+.reading-prompt{font-size:17px;line-height:1.65;margin:4px 0 10px}
+.reading-answer{font-size:15px;line-height:1.6;padding:9px 11px;border-radius:6px}
+.practice-category-list{gap:0;margin-top:12px}
+.practice-category{min-height:0;padding:14px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:16px;font-weight:550}
+.practice-category:first-child{border-top:1px solid var(--line)}
+.practice-category:focus,.practice-category.active{background:#edf2eb;border-color:#d5dfd3}
+.question{font-size:18px;line-height:1.55;margin:8px 0}
+#quiz.card{padding:9px 4px}
+.question-item{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;margin:5px 0}
+.choice-option{padding:8px 9px;margin:5px 0;border-radius:6px}
+.result{padding:10px;border-radius:7px;margin:10px 0}
+.count-options{gap:6px}
+.count-option{padding:7px 10px;border-radius:6px}
+.breadcrumb{margin-bottom:11px}
+.library-note{font-size:12px;line-height:1.6;margin-top:14px}
+@media(max-width:430px){.card{padding:10px 2px}#setup.card,#quiz.card{padding:8px 2px}.question{font-size:17px}.practice-category{padding:13px 8px}}
+</style>
+</head>
+<body>
+<section id="subjectHome" class="subject-home">
+  <div class="home-inner">
+    <div class="brand"><span>Study</span>Flow</div>
+    <h1 style="margin-top:34px">選擇學習科目</h1>
+    <p class="sub">依照科目進入不同的學習空間。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="enterChinese()"><strong>國文</strong><span>國文練習與讀書庫</span></button>
+      <button class="subject-card" onclick="enterSocial()"><strong>社會</strong><span>歷史、地理與公民</span></button>
+    </div>
+  </div>
+</section>
+<section id="socialHome" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="backToSubjects()">← 返回科目選擇</button>
+    <h1 style="margin-top:24px">社會</h1>
+    <p class="sub">選擇要練習的科目。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="openSocialSubject('歷史')"><strong>歷史</strong><span>歷史題目與複習</span></button>
+      <button class="subject-card" onclick="enterGeography()"><strong>地理</strong><span>段考與學測練習</span></button>
+      <button class="subject-card" onclick="openSocialSubject('公民')"><strong>公民</strong><span>公民題目與複習</span></button>
+    </div>
+  </div>
+</section>
+<section id="geographyHome" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterSocial()">← 返回社會</button>
+    <h1 style="margin-top:24px">地理</h1>
+    <p class="sub">選擇測驗類型。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="openGeographyType('段考')"><strong>段考</strong><span>歷屆段考與模擬考題目</span></button>
+      <button class="subject-card" onclick="openGeographyType('學測')"><strong>學測</strong><span>學測歷屆與練習題目</span></button>
+    </div>
+  </div>
+</section>
+<section id="socialPlaceholder" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterSocial()">← 返回社會</button>
+    <h1 id="socialPlaceholderTitle" style="margin-top:24px">公民</h1>
+    <p class="sub">選擇練習類型。</p>
+    <div class="library-grid" style="margin-top:18px">
+      <button class="library-tile" onclick="alert('學測題庫尚未加入。')"><strong>學測</strong><span>學測練習題</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="geographyPlaceholder" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterGeography()">← 返回地理</button>
+    <h1 id="geographyPlaceholderTitle" style="margin-top:24px"></h1>
+    <p class="sub">此測驗分類已建立，接下來可以加入段考或學測題目。</p>
+  </div>
+</section>
+<header class="hidden" id="chineseHeader"><div class="wrap"><div class="brand"><span>Study</span>Flow</div><div style="display:flex;align-items:center;gap:10px"><div class="sub">國文練習</div><button class="home-back" onclick="backToSubjects()">切換科目</button></div></div></header>
+<main class="wrap hidden" id="chineseMain">
+<div class="tabs">
+<button class="tab active" id="practiceTab" onclick="showPage('practice')">開始練習</button>
+<button class="tab" id="libraryTab" onclick="showPage('library')">讀書庫</button>
+</div>
+<section id="practicePage">
+<div class="card" id="setup">
+
+<div class="practice-category-list" id="practiceCategoryList">
+<button class="practice-category" onclick="previewChooseCategory('國學常識')">國學常識</button>
+<button class="practice-category" onclick="previewChooseCategory('字音字形')">字音字形</button>
+<button class="practice-category" onclick="previewChooseCategory('字義')">字義</button>
+<button class="practice-category" onclick="previewChooseCategory('成語')">成語</button>
+<button class="practice-category" onclick="previewChooseCategory('古文十五')">古文十五</button>
+</div>
+<div id="previewSelection" class="sub" style="margin-top:10px;min-height:20px"></div>
+<div class="hidden" id="legacyCategories"><div class="row" style="margin:14px 0 9px"><b style="font-size:14px">題目類別</b><div><button class="ghost" onclick="selectAll(true)">全選</button> <button class="ghost" onclick="selectAll(false)">清除</button></div></div><div class="categories" id="categories"></div></div>
+<div id="meaningModePanel" class="hidden" style="margin-top:16px">
+<label class="field">字義測驗方式</label>
+<div class="mode">
+<label><input type="radio" name="meaningMode" value="short" checked> <span><b>簡答</b><br><span class="small">看原句，輸入字義。</span></span></label>
+<label><input type="radio" name="meaningMode" value="meaningChoice"> <span><b>意思選字</b><br><span class="small">看意思，選出符合的原句。</span></span></label>
+<label><input type="radio" name="meaningMode" value="sameMeaning"> <span><b>字義辨析</b><br><span class="small">判斷每組例句前後字義是否相同。</span></span></label>
+</div>
+</div>
+<div id="idiomModePanel" class="hidden" style="margin-top:16px">
+<label class="field">成語測驗方式</label>
+<div class="mode">
+<label><input type="radio" name="idiomMode" value="definition" checked> <span><b>成語解釋</b><br><span class="small">依成語選出正確解釋。</span></span></label>
+<label><input type="radio" name="idiomMode" value="fill"> <span><b>文意選填</b><br><span class="small">依句意選出最適合的成語。</span></span></label>
+<label><input type="radio" name="idiomMode" value="usage"> <span><b>成語使用正誤</b><br><span class="small">判斷文句中的成語使用是否恰當。</span></span></label>
+</div>
+</div>
+<label class="field" for="questionLimit">作答題數（選好題目類別後設定）</label>
+<div class="count-options" id="countOptions"><button type="button" class="count-option" data-count="10">10 題</button><button type="button" class="count-option" data-count="20">20 題</button><button type="button" class="count-option" data-count="30">30 題</button><button type="button" class="count-option" data-count="50">50 題</button><button type="button" class="count-option" data-count="100">100 題</button><button type="button" class="count-option" data-count="all">全部</button></div><input id="questionLimit" type="number" min="1" step="1" placeholder="也可以自行輸入題數">
+<label class="field">答案公布方式</label>
+<div class="mode">
+<label><input type="radio" name="mode" value="immediate" checked> <span><b>逐題公布</b><br><span class="small">每題作答後立即公布答案；錯題等全部完成後重測。</span></span></label>
+<label><input type="radio" name="mode" value="final"> <span><b>全部完成後公布</b><br><span class="small">完成整份題目後，才統一公布答案與對錯。</span></span></label>
+</div>
+<div class="actions"><button class="primary" onclick="startQuiz()">開始練習</button></div>
+<div class="sub" id="availableCount" style="margin-top:10px"></div>
+</div>
+<div class="card hidden" id="quiz">
+<div class="row"><button type="button" class="ghost" onclick="confirmQuizBack()">← 返回上一頁</button><span class="pill" id="quizCategory">字義</span><span class="small" id="quizCount"></span></div>
+<div id="backConfirm" class="hidden" style="margin:9px 0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#f5f8f2"><div style="font-size:14px;margin-bottom:8px">確定要終止目前測驗嗎？</div><div class="actions" style="margin-top:0"><button type="button" class="danger" onclick="backSetup()">確定終止測驗</button><button type="button" class="secondary" onclick="cancelQuizBack()">繼續測驗</button></div></div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+<div class="question" id="questionText"></div>
+<div class="sub" id="questionSource"></div>
+<div id="answerArea"><div id="shortAnswerArea"><label class="field" for="userAnswer">你的答案</label
