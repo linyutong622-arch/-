@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow｜學習空間</title>
+<style>
+:root{--bg:#f3f6f1;--panel:#fffefa;--ink:#29362f;--muted:#78857b;--line:#dfe7dd;--blue:#557b62;--blue2:#eaf1e9;--green:#4f795c;--red:#bd6260}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 16px}
+.wrap{max-width:760px;margin:auto}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--blue)}
+main{padding:22px 14px 50px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);padding:11px;border-radius:12px;font-weight:700}.tab.active{background:var(--blue2);border-color:#cbd5ff;color:var(--blue)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #26334a08}
+h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);font-size:13px;line-height:1.6}
+.categories{display:grid;grid-template-columns:1fr;gap:9px}.cat{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:9px;align-items:center;font-size:14px}
+input,textarea,select{font:inherit;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{resize:vertical;min-height:76px}
+label.field{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 15px;font-weight:750}
+.primary{background:var(--blue);color:#fff;width:100%}.secondary{background:var(--blue2);color:var(--blue)}.ghost{background:#f0f2f5;color:#465064}.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode label{border:1px solid var(--line);padding:12px;border-radius:12px;display:flex;gap:8px;align-items:flex-start;font-size:14px}.mode input{width:auto;margin-top:4px}
+.hidden{display:none!important}.progress{height:7px;background:#edf0f5;border-radius:9px;overflow:hidden;margin:10px 0 18px}.bar{height:100%;background:var(--blue);transition:width .2s}
+.question{font-size:22px;line-height:1.65;font-weight:750;margin:15px 0}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:700;background:#f0f2f6;color:#667085}
+.result{border-radius:13px;padding:14px;margin:14px 0;background:#f7f8fa}.correct{color:var(--green)}.wrong{color:var(--red)}
+.answer{font-weight:750;margin-top:7px}.question-item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.small{font-size:12px;color:var(--muted)}
+.empty{text-align:center;padding:25px 10px;color:var(--muted)}
+.library-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.library-tile{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff;text-align:left;color:var(--ink);width:100%}
+.library-tile strong{display:block;font-size:16px;margin-bottom:5px}
+.library-tile span{font-size:12px;color:var(--muted);font-weight:500}
+.breadcrumb{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:15px;flex-wrap:wrap}
+.breadcrumb button{padding:0;background:none;color:var(--blue);font-size:13px}
+.reading-card{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;background:#fff}
+.reading-label{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}
+.reading-prompt{font-size:20px;line-height:1.8;font-weight:750;margin:5px 0 16px}
+.reading-answer{font-size:18px;line-height:1.7;font-weight:750;color:var(--blue);background:var(--blue2);padding:13px 14px;border-radius:11px}
+.reading-source{font-size:13px;color:var(--muted);margin-top:13px}
+.choice-hint{font-size:13px;color:var(--muted);font-weight:700;margin:4px 0 10px}
+.choice-option{display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+.choice-option.selected{background:var(--blue2);border-color:var(--blue);color:#2448b7}
+.choice-option input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.choice-option .choice-letter{flex:0 0 25px;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#f0f2f5;color:#596273;font-size:12px;font-weight:800}
+.choice-option.selected .choice-letter{background:var(--blue);color:#fff}
+.choice-option .choice-text{line-height:1.6;min-width:0}
+.choice-option:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.library-note{font-size:13px;color:var(--muted);line-height:1.7}
+.familiarity-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.familiarity-tools button{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fffefa;color:var(--muted);font-size:12px;font-weight:650}
+.familiarity-tools button.active{background:var(--blue2);border-color:#8eaa91;color:#456b50}
+.familiarity-tools .familiarity-label{width:100%;font-size:12px;color:var(--muted)}
+.filter-select{margin-top:6px}
+
+.subject-home{min-height:100vh;padding:38px 18px;background:var(--bg)}
+.subject-home .home-inner{max-width:760px;margin:0 auto;padding-top:9vh}
+.subject-home h1{font-size:30px;margin-bottom:8px}
+.subject-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:22px;text-align:left}
+.subject-card{min-height:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;text-align:left;color:var(--ink);box-shadow:0 3px 14px #26334a08;width:100%;display:block}
+.subject-card strong{display:block;font-size:18px;margin-bottom:4px;text-align:left}
+.subject-card span{display:block;font-size:13px;color:var(--muted);font-weight:500;text-align:left}
+.subject-subpage{min-height:100vh;padding:34px 16px}
+.subject-subpage .inner{max-width:760px;margin:auto}
+.subject-subpage h1{margin-bottom:8px}
+.subject-subpage .subject-grid{margin-top:22px}
+.subject-subpage .subject-card{min-height:0}
+.home-back{background:#f0f2f5;color:#465064;padding:7px 11px;font-size:12px}
+@media(max-width:430px){.subject-home .home-inner{padding-top:7vh}.subject-card{min-height:0;padding:15px}.subject-card strong{font-size:18px}}
+
+@media(max-width:430px){.library-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.categories{grid-template-columns:1fr}.card{padding:15px}.question{font-size:20px}.mode{grid-template-columns:1fr}}
+.count-options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.count-option{background:#f0f2f5;color:#465064;border:1px solid var(--line);padding:9px 13px;border-radius:10px}.count-option.active{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.civic-q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;text-align:left}.civic-q h3{font-size:16px;line-height:1.65;margin:10px 0;text-align:left}.civic-q p{font-size:14px;line-height:1.7;margin:6px 0;text-align:left}.civic-options{font-size:14px;line-height:1.6;text-align:left}.civic-answer{margin-top:12px;padding:12px;background:#f4f6fa;border-radius:10px;font-size:14px;line-height:1.75;text-align:left}.civic-answer summary{font-weight:750;cursor:pointer;color:var(--blue)}
+.civic-option{display:flex;align-items:flex-start;gap:10px;width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;font-weight:500;line-height:1.6}.civic-option.selected{background:var(--blue2);border-color:var(--blue);color:#2448b7}.civic-option .choice-letter{flex:0 0 25px;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;background:#f0f2f5;color:#596273;font-size:12px;font-weight:800}.civic-option.selected .choice-letter{background:var(--blue);color:#fff}.civic-submit{margin-top:10px;width:100%;background:var(--blue);color:#fff}.civic-feedback{margin-top:10px;padding:11px;border-radius:10px;background:#f4f6fa;line-height:1.7;font-size:14px;text-align:left}
+
+.practice-category-list{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.practice-category{display:block;width:100%;min-height:58px;padding:13px 17px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;color:#252525;text-align:left;font-size:18px;font-weight:600;box-shadow:none}
+.practice-category:focus,.practice-category.active{outline:none;border-color:#777;background:#f7f7f7}
+
+/* Calm reading palette and compact quiz layout */
+body{background:var(--bg);color:var(--ink)}
+header{background:#fbfcf8;border-color:var(--line)}
+.brand span{color:var(--blue)}
+.card{border-color:var(--line);border-radius:13px;padding:15px;box-shadow:0 1px 5px rgba(42,65,46,.035)}
+.tabs{gap:6px}.tab{border-radius:8px;background:#fbfcf8;border-color:var(--line);padding:9px}.tab.active{background:var(--blue2);border-color:#cbd9ca;color:#456b50}
+.primary{background:var(--blue);color:#fff}.secondary{background:var(--blue2);color:#456b50}
+.ghost,.home-back{background:#edf2eb;color:#506553}
+input,textarea,select{border-color:var(--line);border-radius:8px;background:#fffefa}
+input:focus,textarea:focus,select:focus{border-color:#8da993}
+.mode{gap:7px}.mode label{padding:9px 10px;border-radius:8px;border-color:var(--line);background:#fffefa}
+.question{font-size:20px;line-height:1.55;margin:10px 0;font-weight:700}
+#quiz.card{padding:13px 14px}
+#quiz .row{gap:7px;flex-wrap:wrap}
+#quiz .progress{height:5px;margin:8px 0 12px;background:#e8eee6}
+#quiz .bar{background:#668b6d}
+.choice-option{gap:8px;margin:6px 0;padding:9px 10px;border-radius:8px;border-color:#e2e9df;background:#fffefa;line-height:1.5}
+.choice-option.selected{background:#eaf1e9;border-color:#8eaa91;color:#365b3e}
+.choice-option .choice-letter{flex-basis:22px;width:22px;height:22px;border-radius:6px;background:#edf2eb;color:#617362;font-size:11px}
+.choice-option.selected .choice-letter{background:#64866a;color:white}
+.choice-option .choice-text{line-height:1.5;font-size:14px}
+.choice-hint{margin:3px 0 7px;font-size:12px}
+#quiz .actions{margin-top:10px}
+#quiz .primary{padding:10px 13px;border-radius:8px}
+#quiz textarea{min-height:64px;padding:9px 10px}
+.progress{background:#e8eee6}.count-option{background:#edf2eb;color:#506553;border-color:var(--line);padding:8px 11px}.count-option.active{background:#e3eee2;border-color:#91ab92;color:#456b50}
+.practice-category{border-color:var(--line);background:#fffefa;color:var(--ink);border-radius:8px;min-height:50px;padding:11px 14px}
+.practice-category:focus,.practice-category.active{border-color:#9ab29a;background:#edf3eb}
+.library-tile,.reading-card,.question-item{border-color:var(--line);background:#fffefa;border-radius:10px}
+.pill{background:#edf2eb;color:#607365}
+.result{background:#f0f4ed}
+.correct{color:#4f795c}.wrong{color:#bd6260}
+.breadcrumb button{color:#557b62}
+@media(max-width:430px){
+  main{padding:14px 10px 34px}
+  .card{padding:12px}
+  #quiz.card{padding:11px}
+  .question{font-size:18px;line-height:1.55;margin:8px 0}
+  .choice-option{padding:8px 9px;margin:5px 0}
+  .choice-option .choice-text{font-size:13px}
+  .mode label{padding:8px}
+}
+
+/* Layout refinement: quiet reading-list appearance and compact practice controls */
+.card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 4px;margin-bottom:12px}
+#setup.card{padding:8px 4px}
+#libraryPage .card{padding:8px 4px}
+.library-grid{gap:0}
+.library-tile{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:13px 4px}
+.library-tile strong{font-size:15px;font-weight:600;margin:0}
+.reading-card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 3px;margin:0}
+.reading-card:last-child{border-bottom:0}
+.reading-prompt{font-size:17px;line-height:1.65;margin:4px 0 10px}
+.reading-answer{font-size:15px;line-height:1.6;padding:9px 11px;border-radius:6px}
+.practice-category-list{gap:0;margin-top:12px}
+.practice-category{min-height:0;padding:14px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:16px;font-weight:550}
+.practice-category:first-child{border-top:1px solid var(--line)}
+.practice-category:focus,.practice-category.active{background:#edf2eb;border-color:#d5dfd3}
+.question{font-size:18px;line-height:1.55;margin:8px 0}
+#quiz.card{padding:9px 4px}
+.question-item{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;margin:5px 0}
+.choice-option{padding:8px 9px;margin:5px 0;border-radius:6px}
+.result{padding:10px;border-radius:7px;margin:10px 0}
+.count-options{gap:6px}
+.count-option{padding:7px 10px;border-radius:6px}
+.breadcrumb{margin-bottom:11px}
+.library-note{font-size:12px;line-height:1.6;margin-top:14px}
+@media(max-width:430px){.card{padding:10px 2px}#setup.card,#quiz.card{padding:8px 2px}.question{font-size:17px}.practice-category{padding:13px 8px}}
+
+.library-search{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:12px 13px;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;outline:none}
+.library-search:focus{border-color:#78977d;box-shadow:0 0 0 3px rgba(85,123,98,.10)}
+.library-search-results{margin-top:9px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffefa}
+.library-search-count,.library-search-empty{padding:10px 12px;color:var(--muted);font-size:12px}
+.library-search-result{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:11px 12px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.library-search-result:active{background:#f1f5ef}
+.library-search-result strong{font-size:14px;font-weight:650}
+.library-search-result>span:last-child{font-size:12px;color:var(--muted);line-height:1.5}
+.library-search-category{font-size:11px;color:#557b62}
+
+.feedback-entry{border-top:1px solid var(--line);padding:13px 0}.feedback-entry:first-child{border-top:0}.feedback-entry p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:8px 0}.feedback-entry .meta{font-size:12px;color:var(--muted)}.feedback-entry .status{font-size:12px;color:var(--blue);font-weight:700}.feedback-entry .actions{margin-top:8px}.feedback-entry .actions button{flex:0 0 auto;padding:7px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<section id="subjectHome" class="subject-home">
+  <div class="home-inner">
+    <div class="brand"><span>Study</span>Flow</div>
+    <h1 style="margin-top:34px">選擇學習科目</h1>
+    <p class="sub">依照科目進入不同的學習空間。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="enterChinese()"><strong>國文</strong><span>國文練習與讀書庫</span></button>
+      <button class="subject-card" onclick="enterSocial()"><strong>社會</strong><span>歷史、地理與公民</span></button>
+    </div>
+  </div>
+</section>
+<section id="socialHome" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="backToSubjects()">← 返回科目選擇</button>
+    <h1 style="margin-top:24px">社會</h1>
+    <p class="sub">選擇要練習的科目。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="openSocialSubject('歷史')"><strong>歷史</strong><span>歷史題目與複習</span></button>
+      <button class="subject-card" onclick="enterGeography()"><strong>地理</strong><span>段考與學測練習</span></button>
+      <button class="subject-card" onclick="openSocialSubject('公民')"><strong>公民</strong><span>公民題目與複習</span></button>
+    </div>
+  </div>
+</section>
+<section id="geographyHome" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterSocial()">← 返回社會</button>
+    <h1 style="margin-top:24px">地理</h1>
+    <p class="sub">選擇測驗類型。</p>
+    <div class="subject-grid">
+      <button class="subject-card" onclick="openGeographyType('段考')"><strong>段考</strong><span>歷屆段考與模擬考題目</span></button>
+      <button class="subject-card" onclick="openGeographyType('學測')"><strong>學測</strong><span>學測歷屆與練習題目</span></button>
+    </div>
+  </div>
+</section>
+<section id="socialPlaceholder" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterSocial()">← 返回社會</button>
+    <h1 id="socialPlaceholderTitle" style="margin-top:24px">公民</h1>
+    <p class="sub">選擇練習類型。</p>
+    <div class="library-grid" style="margin-top:18px">
+      <button class="library-tile" onclick="alert('學測題庫尚未加入。')"><strong>學測</strong><span>學測練習題</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="geographyPlaceholder" class="subject-subpage hidden">
+  <div class="inner">
+    <button class="home-back" onclick="enterGeography()">← 返回地理</button>
+    <h1 id="geographyPlaceholderTitle" style="margin-top:24px"></h1>
+    <p class="sub">此測驗分類已建立，接下來可以加入段考或學測題目。</p>
+  </div>
+</section>
+<header class="hidden" id="chineseHeader"><div class="wrap"><div class="brand"><span>Study</span>Flow</div><div style="display:flex;align-items:center;gap:10px"><div class="sub">國文練習</div><button class="home-back" onclick="backToSubjects()">切換科目</button></div></div></header>
+<main class="wrap hidden" id="chineseMain">
+<div class="tabs">
+<button class="tab active" id="practiceTab" onclick="showPage('practice')">開始練習</button>
+<button class="tab" id="libraryTab" onclick="showPage('library')">讀書庫</button>
+<button class="tab" id="weaknessTab" onclick="showPage('weakness')">弱點分析</button>
+
+</div>
+
+<section id="practicePage">
+<div class="card" id="setup">
+
+<div class="practice-category-list" id="practiceCategoryList">
+<button class="practice-category" onclick="previewChooseCategory('國學常識')">國學常識</button>
+<button class="practice-category" onclick="previewChooseCategory('字音字形')">字音字形</button>
+<button class="practice-category" onclick="previewChooseCategory('字義')">字義</button>
+<button class="practice-category" onclick="previewChooseCategory('成語')">成語</button>
+<button class="practice-category" onclick="previewChooseCategory('古文十五')">古文十五</button>
+</div>
+<div id="previewSelection" class="sub" style="margin-top:10px;min-height:20px"></div>
+<div class="hidden" id="legacyCategories"><div class="row" style="margin:14px 0 9px"><b style="font-size:14px">題目類別</b><div><button class="ghost" onclick="selectAll(true)">全選</button> <button class="ghost" onclick="selectAll(false)">清除</button></div></div><div class="categories" id="categories"></div></div>
+<div id="meaningModePanel" class="hidden" style="margin-top:16px">
+<label class="field">字義測驗方式</label>
+<div class="mode">
+<label><input type="radio" name="meaningMode" value="short" checked> <span><b>簡答</b><br><span class="small">看原句，輸入字義。</span></span></label>
+<label><input type="radio" name="meaningMode" value="meaningChoice"> <span><b>意思選字</b><br><span class="small">看意思，選出符合的原句。</span></span></label>
+<label><input type="radio" name="meaningMode" value="sameMeaning"> <span><b>字義辨析</b><br><span class="small">判斷每組例句前後字義是否相同。</span></span></label>
+</div>
+</div>
+<div id="idiomModePanel" class="hidden" style="margin-top:16px">
+<label class="field">成語測驗方式</label>
+<div class="mode">
+<label><input type="radio" name="idiomMode" value="definition" checked> <span><b>成語解釋</b><br><span class="small">依成語選出正確解釋。</span></span></label>
+<label><input type="radio" name="idiomMode" value="fill"> <span><b>文意選填</b><br><span class="small">依句意選出最適合的成語。</span></span></label>
+<label><input type="radio" name="idiomMode" value="usage"> <span><b>成語使用正誤</b><br><span class="small">判斷文句中的成語使用是否恰當。</span></span></label>
+</div>
+</div>
+<label class="field" for="questionLimit">作答題數（選好題目類別後設定）</label>
+<div class="count-options" id="countOptions"><button type="button" class="count-option" data-count="10">10 題</button><button type="button" class="count-option" data-count="20">20 題</button><button type="button" class="count-option" data-count="30">30 題</button><button type="button" class="count-option" data-count="50">50 題</button><button type="button" class="count-option" data-count="100">100 題</button><button type="button" class="count-option" data-count="all">全部</button></div><input id="questionLimit" type="number" min="1" step="1" placeholder="也可以自行輸入題數">
+<label class="field" for="familiarityFilter">熟悉度篩選</label>
+<select id="familiarityFilter" class="filter-select">
+<option value="all">全部題目</option>
+<option value="excludeKnown">排除熟悉題目</option>
+<option value="lessKnown">只練普通＋不熟</option>
+<option value="unknown">只練手動標記為不熟</option>
+<option value="dataWeak">只練作答統計判定不熟</option>
+</select>
+<div class="small" style="margin-top:5px">熟悉度標記可自行調整；「作答統計判定不熟」會依每題目前累積的答對率篩選。</div>
+<label class="field">答案公布方式</label>
+<div class="mode">
+<label><input type="radio" name="mode" value="immediate" checked> <span><b>逐題公布</b><br><span class="small">每題作答後立即公布答案；錯題等全部完成後重測。</span></span></label>
+<label><input type="radio" name="mode" value="final"> <span><b>全部完成後公布</b><br><span class="small">完成整份題目後，才統一公布答案與對錯。</span></span></label>
+</div>
+<div class="actions"><button class="primary" onclick="startQuiz()">開始練習</button></div>
+<div class="sub" id="availableCount" style="margin-top:10px"></div>
+</div>
+<div class="card hidden" id="quiz">
+<div class="row"><button type="button" class="ghost" onclick="confirmQuizBack()">← 返回上一頁</button><span class="pill" id="quizCategory">字義</span><span class="small" id="quizCount"></span></div>
+<div id="backConfirm" class="hidden" style="margin:9px 0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#f5f8f2"><div style="font-size:14px;margin-bottom:8px">確定要終止目前測驗嗎？</div><div class="actions" style="margin-top:0"><button type="button" class="danger" onclick="backSetup()">確定終止測驗</button><button type="button" class="secondary" onclick="cancelQuizBack()">繼續測驗</button></div></div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+<div class="question" id="questionText"></div>
+<div class="sub" id="questionSource"></div>
+<div id="quizFamiliarity" class="familiarity-tools">
+<span class="familiarity-label">這題的熟悉度（可隨時調整）</span>
+<button type="button" data-familiarity="known" onclick="setCurrentFamiliarity('known')">熟悉</button>
+<button type="button" data-familiarity="normal" onclick="setCurrentFamiliarity('normal')">普通</button>
+<button type="button" data-familiarity="weak" onclick="setCurrentFamiliarity('weak')">不熟</button>
+<button type="button" data-familiarity="" onclick="setCurrentFamiliarity('')">清除標記</button>
+</div>
+<div id="answerArea"><div id="shortAnswerArea"><label class="field" for="userAnswer">你的答案</label><textarea id="userAnswer" placeholder="輸入答案……"></textarea></div><div id="choiceArea" class="hidden"></div><div class="actions"><button class="primary" id="submitBtn" onclick="submitAnswer()">送出答案</button></div></div>
+<div id="revealArea" class="hidden"></div>
+</div>
+<div class="card hidden" id="results"></div>
+</section>
+
+<section id="weaknessPage" class="hidden">
+  <div class="card">
+    <h1>弱點分析</h1>
+    <p class="sub">依平常練習的作答紀錄統計，不使用手動熟悉度標記。每題只要有作答紀錄就會納入分析。</p>
+    <div id="weaknessSummary" class="small" style="margin:12px 0"></div>
+    <div id="weaknessList"><div class="empty">目前還沒有足夠的作答紀錄。</div></div>
+    <div class="actions"><button type="button" class="primary" onclick="practiceWeakQuestions()">練習不熟題目</button></div>
+  </div>
+</section>
+
+<section id="libraryPage" class="hidden">
+  <div class="card" id="libraryHome">
+    <h1>讀書庫</h1>
+    <div class="library-search-wrap" style="margin-top:14px">
+      <label class="field" for="librarySearch">搜尋讀書庫</label>
+      <input id="librarySearch" type="search" class="library-search" placeholder="輸入字詞、成語、文章或出處……" oninput="searchLibrary(this.value)" autocomplete="off">
+      <div id="librarySearchResults" class="library-search-results hidden" aria-live="polite"></div>
+    </div>
+    <div class="library-grid" style="margin-top:16px">
+      <button class="library-tile" onclick="openLibrarySubject()">
+        <strong>國文</strong>
+      </button>
+      <button class="library-tile" onclick="openNationalLibrary()">
+        <strong>國學常識</strong>
+      </button>
+    </div>
+  </div>
+  <div class="card hidden" id="chineseLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><span>國文</span></div>
+    <h1>國文</h1>
+    <button class="library-tile" style="width:100%;margin:7px 0" onclick="openMeaning()"><strong>字義</strong></button>
+    <div class="reading-card"><b>字音字形</b></div>
+    <button class="library-tile" style="width:100%;margin:7px 0" onclick="openIdiomLibrary()"><strong>成語</strong></button>
+    <div class="reading-card"><b>古文十五篇</b></div>
+    <button class="library-tile" style="margin-top:12px" onclick="openClassicalLibrary()"><strong>文言文文庫</strong></button>
+  </div>
+  <div class="card hidden" id="idiomLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openLibrarySubject()">國文</button><span>／</span><span>成語</span></div>
+    <h1>成語</h1>
+    <div id="idiomLibraryItems"></div>
+    <p class="library-note">成語讀書庫共收錄 <span id="idiomLibraryCount">0</span> 則。</p>
+  </div>
+  <div class="card hidden" id="classicalLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openLibrarySubject()">國文</button><span>／</span><span>文言文文庫</span></div>
+    <h1>文言文文庫</h1>
+    <button class="library-tile" style="margin:7px 0" onclick="openClassicalArticle('wolf')"><strong>蒲松齡〈狼〉三則之一</strong></button>
+    <button class="library-tile" style="margin:7px 0" onclick="openClassicalArticle('liuruan')"><strong>劉義慶《幽明錄》漢明帝永平五年</strong></button>
+  </div>
+  <div class="card hidden" id="classicalArticle">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openLibrarySubject()">國文</button><span>／</span><button onclick="openClassicalLibrary()">文言文文庫</button><span>／</span><span id="classicalArticleCrumb"></span></div>
+    <h1 id="classicalArticleTitle"></h1>
+    <div class="reading-card"><div class="reading-label">原文</div><div id="classicalOriginal" style="font-size:15px;line-height:2;white-space:pre-line;text-align:left"></div></div>
+    <div class="reading-card"><div class="reading-label">白話翻譯</div><div id="classicalTranslation" style="font-size:15px;line-height:2;white-space:pre-line;text-align:left"></div></div>
+  </div>
+  <div class="card hidden" id="meaningLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openLibrarySubject()">國文</button><span>／</span><span>字義</span></div>
+    <h1>字義</h1>
+    <div id="meaningLibraryList"></div>
+    <p class="library-note">字義讀書庫共收錄 <span id="meaningLibraryCount">0</span> 則。</p>
+  </div>
+
+  <div class="card hidden" id="nationalLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><span>國學常識</span></div>
+    <h1>國學常識</h1>
+    <button class="library-tile" onclick="openFourBooks()"><strong>四庫全書</strong></button>
+  </div>
+  <div class="card hidden" id="fourBooksLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openNationalLibrary()">國學常識</button><span>／</span><span>四庫全書</span></div>
+    <h1>四庫全書</h1>
+    <div class="library-grid">
+      <button class="library-tile" onclick="openFourCategory('經部')"><strong>經部</strong></button>
+      <button class="library-tile" onclick="openFourCategory('史部')"><strong>史部</strong></button>
+      <button class="library-tile" onclick="openFourCategory('子部')"><strong>子部</strong></button>
+      <button class="library-tile" onclick="openFourCategory('集部')"><strong>集部</strong></button>
+    </div>
+  </div>
+  <div class="card hidden" id="fourCategoryLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openNationalLibrary()">國學常識</button><span>／</span><button onclick="openFourBooks()">四庫全書</button><span>／</span><span id="fourCategoryCrumb"></span></div>
+    <h1 id="fourCategoryTitle"></h1>
+    <p class="sub" id="fourCategoryIntro"></p>
+    <div id="fourCategoryItems"></div>
+  </div>
+  <div class="card hidden" id="nationalTopicLibrary">
+    <div class="breadcrumb"><button onclick="libraryBackHome()">讀書庫</button><span>／</span><button onclick="openNationalLibrary()">國學常識</button><span>／</span><button onclick="openFourBooks()">四庫全書</button><span>／</span><button id="topicBackButton" onclick="backToFourCategory()"></button><span>／</span><span id="nationalTopicCrumb"></span></div>
+    <h1 id="nationalTopicTitle"></h1>
+    <p class="sub" id="nationalTopicIntro">此主題頁面已建立，內容可再逐項整理加入。</p>
+    <div id="nationalTopicItems"></div>
+  </div>
+</section>
+</main>
+<script>
+const categories=['國學常識','字音字形','字義','成語','古文十五'];
+const idiomBank=[{"term": "世外桃源", "meaning": "形容環境幽靜美好，生活安樂，與世隔絕的地方。"}, {"term": "豁然開朗", "meaning": "形容由狹窄幽暗突然變得開闊明亮，也比喻心境或想法突然明白。"}, {"term": "不亦樂乎", "meaning": "表示非常高興、快樂。"}, {"term": "教學相長", "meaning": "教與學互相促進，使雙方都能獲得進步。"}, {"term": "不恥下問", "meaning": "不以向地位或學問比自己低的人請教為恥。"}, {"term": "買櫝還珠", "meaning": "比喻捨本逐末，取捨失當。"}, {"term": "捨本逐末", "meaning": "放棄根本而追求枝節，比喻做事不抓住重點。"}, {"term": "貽笑大方", "meaning": "被有見識或專業的人取笑。"}, {"term": "門可羅雀", "meaning": "門前冷清，幾乎沒有客人，形容生意清淡或交往的人很少。"}, {"term": "門庭若市", "meaning": "門口和庭院像市場一樣熱鬧，形容來往的人很多。"}, {"term": "垂頭喪氣", "meaning": "低著頭、神情沮喪，形容失意或受到挫折的樣子。"}, {"term": "動輒得咎", "meaning": "動不動就受到責備或處罰，形容處境困難。"}, {"term": "搖尾乞憐", "meaning": "像狗搖尾巴一樣向人討好求憐，形容卑躬屈膝地討好別人。"}, {"term": "首鼠兩端", "meaning": "猶豫不決，在兩者之間徘徊，無法決定。"}, {"term": "井底之蛙", "meaning": "比喻見識狹窄、眼光短淺的人。"}, {"term": "如坐春風", "meaning": "比喻受到良師教誨或與品德高尚的人相處，感到愉快並獲得教益。"}, {"term": "寸草春暉", "meaning": "比喻子女難以報答父母深厚的恩情。"}, {"term": "高瞻遠矚", "meaning": "形容眼光遠大，具有長遠的見識。"}, {"term": "管窺蠡測", "meaning": "比喻見識狹窄，觀察和了解事物不夠全面。"}, {"term": "半斤八兩", "meaning": "比喻彼此程度相當，沒有高下之分。"}, {"term": "欲速不達", "meaning": "一味求快，反而不能達到目的。"}, {"term": "道聽塗說", "meaning": "在路上聽來的話，沒有經過查證就隨意傳播。"}, {"term": "文質彬彬", "meaning": "形容人的文采與質樸兼備，舉止優雅有禮。"}, {"term": "暴虎馮河", "meaning": "比喻有勇無謀，做事過於冒險。"}, {"term": "尸位素餐", "meaning": "占著職位卻不做事，只領取薪水。"}, {"term": "觥籌交錯", "meaning": "形容宴會上飲酒熱鬧、賓客歡聚的情景。"}, {"term": "朋比為奸", "meaning": "互相勾結做壞事。"}, {"term": "患得患失", "meaning": "還沒得到時怕得不到，得到後又怕失去，形容過度計較得失。"}, {"term": "待價而沽", "meaning": "等待好的價錢才出售，比喻等待適當時機才施展才能。"}, {"term": "舉一反三", "meaning": "從一件事情推知其他相關的事情，形容善於類推學習。"}, {"term": "見義勇為", "meaning": "看到合乎正義的事情，就勇敢地去做。"}, {"term": "當仁不讓", "meaning": "遇到應該做的正義之事，就主動承擔，不推讓。"}, {"term": "血氣方剛", "meaning": "形容年輕人精力旺盛、個性剛強。"}, {"term": "後生可畏", "meaning": "形容年輕人有潛力，將來可能超越前輩，令人敬畏。"}, {"term": "任重道遠", "meaning": "比喻責任重大，而且需要長時間努力。"}, {"term": "功虧一簣", "meaning": "比喻事情只差最後一步，卻沒有完成，導致前功盡棄。"}, {"term": "江郎才盡", "meaning": "比喻人的才華或創作能力逐漸衰退。"}, {"term": "左右逢源", "meaning": "比喻做事得心應手，或學識豐富，能靈活運用。"}, {"term": "緣木求魚", "meaning": "爬到樹上去找魚，比喻方法錯誤，根本不可能達成目的。"}, {"term": "出爾反爾", "meaning": "自己怎麼對待別人，別人也會怎麼對待自己；後來也比喻言行反覆、不守信用。"}, {"term": "明眸皓齒", "meaning": "形容女子眼睛明亮、牙齒潔白，也用來稱讚美女。"}, {"term": "始作俑者", "meaning": "最初製作或使用某種事物的人，後比喻首先做出某種壞事或惡劣風氣的人。"}, {"term": "五十步笑百步", "meaning": "比喻自己和別人犯了相同的錯誤，卻自以為程度較輕而嘲笑別人。"}, {"term": "棄甲曳兵", "meaning": "丟棄盔甲、拖著兵器逃跑，形容戰敗逃走。"}, {"term": "舍生取義", "meaning": "為了正義而犧牲生命。"}, {"term": "摩頂放踵", "meaning": "從頭頂到腳跟都受到磨損，形容不辭辛勞、捨己為人。"}, {"term": "一曝十寒", "meaning": "曬一天太陽，卻冷凍十天，比喻做事缺乏恆心，努力少而懈怠多。"}, {"term": "自暴自棄", "meaning": "自己看不起自己，不求上進，放棄努力。"}, {"term": "一傅眾咻", "meaning": "一個人教導，許多人在旁邊干擾，比喻學習環境不好，難以收到成效。"}, {"term": "怙惡不悛", "meaning": "堅持作惡，不肯悔改。"}, {"term": "一毛不拔", "meaning": "連一根毛都不願拔，比喻非常吝嗇。"}, {"term": "守望相助", "meaning": "互相幫助，共同守護家園或地方。"}, {"term": "妄自菲薄", "meaning": "隨意看輕自己，缺乏自信。"}, {"term": "作姦犯科", "meaning": "做壞事、觸犯法律。"}, {"term": "三顧茅廬", "meaning": "比喻真心誠意地拜訪或邀請有才能的人。"}, {"term": "不知所云", "meaning": "說話或文章內容混亂，讓人無法理解。"}, {"term": "鞠躬盡瘁", "meaning": "恭敬謹慎，竭盡心力，直到死為止，形容全心全意奉獻。"}, {"term": "好逸惡勞", "meaning": "貪圖安逸、討厭勞動。"}, {"term": "披星戴月", "meaning": "形容早出晚歸，或日夜奔波、工作辛勞。"}, {"term": "不脛而走", "meaning": "沒有腳卻能跑，比喻消息或事情迅速傳播。"}, {"term": "岌岌可危", "meaning": "形容情況非常危險，隨時可能發生危機。"}, {"term": "師心自用", "meaning": "師心，以自我之意為師。「師心自用」指人固執己見，自以為是。語本《莊子．齊物論》。", "source": "〈燭之武退秦師〉"}, {"term": "投筆從戎", "meaning": "戎，軍旅。「投筆從戎」指棄文從軍，以衛國立功。典出《東觀漢記．卷一六．班超列傳》。", "source": "〈燭之武退秦師〉"}, {"term": "日薄西山", "meaning": "薄，迫近之義。「日薄西山」指太陽迫近西邊的山，比喻人已近老，生命將盡。語出《漢書．卷八七．揚雄傳上》。後亦用「日薄西山」比喻事物接近衰亡。", "source": "〈燭之武退秦師〉"}, {"term": "一鼓作氣", "meaning": "古代作戰時，第一通鼓最能激起戰士們的勇氣。語出《左傳．莊公十年》。後用「一鼓作氣」比喻做事時要趁著初起時的勇氣去做才容易成功。", "source": "〈燭之武退秦師〉"}, {"term": "脣亡齒寒", "meaning": "沒有了嘴脣，牙齒就會感到寒冷。比喻關係密切，利害相關。語出《左傳．僖公五年》。", "source": "〈燭之武退秦師〉"}, {"term": "楚材晉用", "meaning": "楚國的人才為晉國所用。比喻人才外流。語本《左傳．襄公二十六年》。", "source": "〈燭之武退秦師〉"}, {"term": "數典忘祖", "meaning": "典，典故。「數典忘祖」指列舉典故來論說事情，卻反而將自己祖先掌管典籍這件事給忘了。語出《左傳．昭公十五年》。後用「數典忘祖」比喻人忘本。", "source": "〈燭之武退秦師〉"}, {"term": "出人頭地", "meaning": "高出一個頭。後指超越他人，獨露頭角。語本宋．歐陽修〈與梅聖俞書〉其三〇。", "source": "〈赤壁賦〉"}, {"term": "斷章取義", "meaning": "截取某詩篇的一章或一句為己用，借來表達自己的意思，而不顧原詩作者的本意。語本《左傳．襄公二十八年》。後用「斷章取義」泛指截取別人的詩文或談話中的某一段落為己用，而不顧其原意。", "source": "〈赤壁賦〉"}, {"term": "餘音嫋嫋", "meaning": "樂聲悠揚不絕。見「餘音繞梁」條。", "source": "〈赤壁賦〉"}, {"term": "餘音繞梁", "meaning": "餘留的歌聲環繞屋梁，迴旋不去。語本《列子．湯問》。後用「餘音繞梁」形容歌聲或音樂美妙感人，餘味不絕；或用來形容話語之意味深長。", "source": "〈赤壁賦〉"}, {"term": "滄海一粟", "meaning": "大海中的一粒粟米。比喻渺小而微不足道。語本宋．蘇軾〈赤壁賦〉。", "source": "〈赤壁賦〉"}, {"term": "未雨綢繆", "meaning": "還沒有下雨之前，就先把門窗修好。語本《詩經．豳風．鴟鴞》。後用「未雨綢繆」比喻事先預備以防患未然。", "source": "〈赤壁賦〉"}, {"term": "寥若晨星", "meaning": "清晨廣大遼闊的天空，星星十分稀疏。形容數量稀少。語本晉．張華〈情詩〉五首之二。", "source": "〈赤壁賦〉"}, {"term": "歲月如梭", "meaning": "猶「日月如梭」。見「日月如梭」條。", "source": "〈赤壁賦〉"}, {"term": "日月如梭", "meaning": "梭，織布時用來牽引緯線的器具，兩頭尖，中間粗，形似棗核，絲束放於中空部分。「日月如梭」指太陽和月亮的交替運行，就像織布的梭子，來回不停地穿梭。形容時光迅速消逝。語或出宋．高登〈朱黃雙硯〉。", "source": "〈赤壁賦〉"}, {"term": "響遏行雲", "meaning": "聲音清越嘹亮，可直上天際，止住行雲。形容歌聲響亮高妙。語出《列子．湯問》。", "source": "〈赤壁賦〉"}, {"term": "嗤之以鼻", "meaning": "嗤，譏笑。「嗤之以鼻」指用鼻子哼氣譏笑某一人事物，以表示不屑、鄙視。語或出《黃繡球》第七回。", "source": "〈赤壁賦〉"}, {"term": "相形見絀", "meaning": "形，對比、比較。絀，不足、短缺。「相形見絀」比喻相互比較之下，其中一方顯得不如對方。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "咄咄逼人", "meaning": "咄咄，本為驚嘆之聲。逼人，情勢逼人。「咄咄逼人」本形容情勢險惡逼人，使人畏懼的意思。後用「咄咄逼人」形容言語凌厲，氣勢逼人。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "弄巧成拙", "meaning": "本想賣弄才能、聰明，卻反而做了蠢事。比喻枉費心機。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "郢書燕說", "meaning": "郢人給燕相書信中的誤寫，造成燕相錯解。典出《韓非子．外儲說左上》。後用「郢書燕說」比喻穿鑿附會，曲解原意。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "濫竽充數", "meaning": "竽，古代一種吹奏樂器。「濫竽充數」意謂不會吹竽的人，混雜於眾多樂工中湊數。典出《韓非子．內儲說上》。後用「濫竽充數」比喻沒有真才實學的人，混在行家中充數。亦用於比喻拿不好的東西充場面。亦用於自謙，比喻自己才德不足。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "老馬識途", "meaning": "老馬認得走過的路。典出《韓非子．說林上》。後用「老馬識途」比喻有經驗的人對情況比較熟悉，容易把工作做好。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "墨守成規", "meaning": "「墨守」，堅持固守。語本《戰國策．齊策六》。「成規」，前人制定的規矩辦法。語出《三國志．卷四四．蜀書．蔣琬等傳》。「墨守成規」指固守舊規不肯改變，形容行事保守。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "席不暇暖", "meaning": "席子還沒坐暖就得起身離去再忙別的事。形容奔走極為忙碌，沒有休息的時候。語本《淮南子．脩務》。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "一鳴驚人", "meaning": "一出聲就令人吃驚。比喻平時默默無聞，而後卻突然有驚人的表現。典出《韓非子．喻老》。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "目不見睫", "meaning": "眼睛看不見自己的睫毛。比喻見遠而不能見近。語本《韓非子．喻老》。後亦用「目不見睫」比喻人無自知之明，不能看見自己的過失。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "守株待兔", "meaning": "沿用過去的方法，守在樹旁，等待撞樹而死的兔子，最後終一無所得。比喻拘泥守成。典出《韓非子．五蠹》。後亦用「守株待兔」比喻妄想不勞而獲或等著目標自己送上門來。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "汗馬功勞", "meaning": "汗馬，使戰馬辛苦勞累而流汗。「汗馬功勞」指征戰的功勞，亦泛指一般的功勞。語本《韓非子．五蠹》。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "長袖善舞", "meaning": "衣袖長，有益於作舞，比喻做事有所憑藉，而易於成功。語出《韓非子．五蠹》。後亦用「長袖善舞」比喻有財勢，有手腕，善於社交或鑽營取巧。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "孤掌難鳴", "meaning": "一個巴掌難以拍出聲響。比喻人孤立無助，不能成事。語本《韓非子．功名》。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "吹毛求疵", "meaning": "吹開細毛，仔細尋找皮上的小毛病。比喻刻意挑剔過失或缺點。語本《韓非子．大體》。", "source": "〈文教（三）：墨韓選讀〉"}, {"term": "龍蟠虎踞", "meaning": "「龍蟠虎踞」之「蟠」，典源作「盤」。蟠，盤伏、盤曲。「龍蟠虎踞」形容像神龍盤曲、猛虎蹲坐著。語本《西京雜記》卷六。後用「龍蟠虎踞」形容地勢雄偉險要。", "source": "〈虬髯客傳〉"}, {"term": "前倨後恭", "meaning": "先前傲慢無禮，後又謙卑恭敬。比喻待人勢利，態度轉變迅速。語出《戰國策．秦策一》。", "source": "〈虬髯客傳〉"}, {"term": "罄竹難書", "meaning": "罄，音ㄑㄧㄥˋ，用盡。「罄竹難書」指即使把所有竹子做成竹簡拿來書寫，也難以寫盡。形容災亂異象極多，無法一一記載。語本《呂氏春秋．季夏紀．明理》。後用「罄竹難書」形容罪狀極多。", "source": "〈虬髯客傳〉"}, {"term": "韋編三絕", "meaning": "韋，熟皮。舊時用以串聯竹簡成冊。「韋編三絕」本指孔子勤讀《易》，致使編竹簡的皮繩多次斷裂。語出《史記．卷四七．孔子世家》。後用以比喻讀書勤奮努力。", "source": "〈虬髯客傳〉"}, {"term": "南柯一夢", "meaning": "淳于棼夢中出任南柯太守，歷盡人生窮通榮辱，醒來才知道是一場夢。典出唐．李公佐《南柯太守傳》。後用「南柯一夢」比喻人生如夢，富貴得失無常。", "source": "〈虬髯客傳〉"}, {"term": "麻痺不仁", "meaning": "即「麻木不仁」。見「麻木不仁」條。", "source": "〈諫逐客書〉"}, {"term": "麻木不仁", "meaning": "麻痺，沒有知覺。語本《黃帝內經素問．卷一二．痺論》。後用「麻木不仁」比喻對事物漠不關心或反應遲鈍。", "source": "〈諫逐客書〉"}, {"term": "寥寥無幾", "meaning": "數量極少。語或出明．胡應麟《詩藪．內編．古體下．七言》。", "source": "〈諫逐客書〉"}, {"term": "同心戮力", "meaning": "猶「戮力同心」。見「戮力同心」條。", "source": "〈諫逐客書〉"}, {"term": "戮力同心", "meaning": "齊心合力，團結一致。語出《墨子．尚賢中》。", "source": "〈諫逐客書〉"}, {"term": "光風霽月", "meaning": "霽月，指雨後的明月。「光風霽月」形容雨過天青後的明淨景象。後亦用「光風霽月」比喻政治清明，時世太平的局面。或用於形容人品光明磊落。", "source": "〈諫逐客書〉"}, {"term": "噬臍莫及", "meaning": "「噬臍莫及」之「臍」，典源作「齊」。「齊」通「臍」，臍就是肚臍。用嘴咬自己的肚臍，是做不到的事。比喻後悔已遲。語本《左傳．莊公六年》。", "source": "〈諫逐客書〉"}, {"term": "滄海桑田", "meaning": "滄海，指大海。桑田，植桑之田，指陸地。「滄海桑田」指大海變為陸地，陸地淪為大海。比喻環境改變很大。語本晉．葛洪《神仙傳》。後亦用「滄海桑田」比喻世事無常，變化很快。", "source": "〈鹿港乘桴記〉"}, {"term": "心悅誠服", "meaning": "誠心誠意地歸服。語本《孟子．公孫丑上》。", "source": "〈鹿港乘桴記〉"}, {"term": "移風易俗", "meaning": "改善不良的社會風氣和習俗。語出《禮記．樂記》。", "source": "〈鹿港乘桴記〉"}, {"term": "目無全牛", "meaning": "眼中沒有整頭牛的形體，比喻道的修養不受外形限制的境界。典出《莊子．養生主》。後用「目無全牛」比喻技藝純熟高超。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "游刃有餘", "meaning": "比喻做事能勝任愉快，從容不迫。語本《莊子．養生主》。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "躊躇滿志", "meaning": "怡然自得地感到心滿意足。語出《莊子．養生主》。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "東施效顰", "meaning": "春秋越國醜女東施模仿美女西施捧心皺眉，然卻更見其醜。比喻盲目胡亂地模仿他人，結果卻適得其反。典出《莊子．天運》。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "邯鄲學步", "meaning": "學習邯鄲人走路的姿勢。比喻模仿不成，反而失去自我。語本《莊子．秋水》。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "出其不意", "meaning": "趁敵人沒有防備之時出兵。語出《孫子．計篇》。後用「出其不意」指趁人不備，出乎對方意料之外。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "按圖索驥", "meaning": "按照前人所畫的圖象，去尋求當代的良馬。比喻做事拘泥成規，呆板不知變通。語本《漢書．卷六七．楊胡米梅云傳．梅福》。後亦用「按圖索驥」比喻按照所掌握的線索辦事。", "source": "〈文教（四）：老莊選讀〉"}, {"term": "秋毫無犯", "meaning": "秋毫，秋天鳥獸所生的細毛。「秋毫無犯」指連細微的秋毫都不侵犯，比喻對任何東西都不侵犯、不動用。語本《史記．卷七．項羽本紀》。", "source": "〈鴻門宴〉"}, {"term": "杯盤狼藉", "meaning": "狼藉，凌亂的樣子。「杯盤狼藉」形容宴飲進行或結束時，杯盤散亂的情形。語出《史記．卷一二六．滑稽列傳．淳于髡》。", "source": "〈鴻門宴〉"}, {"term": "分庭抗禮", "meaning": "「分庭抗禮」之「抗」，典源作「伉」，對等、匹敵之義。「分庭抗禮」指分處庭中，相對設禮，以平等的禮節相見。比喻地位相當。語本《莊子．漁父》。後亦用「分庭抗禮」比喻兩者對立。", "source": "〈鴻門宴〉"}, {"term": "旗鼓相當", "meaning": "軍旗和戰鼓表現出的氣勢相當，形容兩方軍隊陣容、聲勢不相上下。語或本《後漢書．卷一三．隗囂公孫述列傳．隗囂》。後用「旗鼓相當」比喻雙方勢均力敵。", "source": "〈鴻門宴〉"}, {"term": "捲土重來", "meaning": "「捲」，典源作「卷」。「卷」同「捲」。捲土，人馬奔跑時掀翻塵土。「捲土重來」比喻兵敗後，重組兵力，再次來過。語出唐．杜牧〈題烏江亭〉詩。後用「捲土重來」泛喻失敗後，重新整頓，再次來過。亦用於比喻恢復舊有的局面、局勢。", "source": "未標註課文"}, {"term": "蕭規曹隨", "meaning": "漢代曹參繼蕭何為相國，舉事皆無所變更。典出《史記．卷五四．曹相國世家》。後用「蕭規曹隨」比喻後人依循前人所訂的規章辦事。", "source": "未標註課文"}, {"term": "束手無策", "meaning": "束，捆住。策，計策。捆住雙手，無計策可施。比喻面對問題時，毫無解決的辦法。語本《集異記》。", "source": "未標註課文"}, {"term": "膾炙人口", "meaning": "膾，細切肉；炙，烤肉。膾、炙皆人間美味，「膾炙人口」指美味的食物人人愛吃，或比喻美妙的詩文為人所讚賞、傳誦。語出唐．林嵩〈周朴詩集序〉。後亦用「膾炙人口」比喻事物精妙而備受稱誦。", "source": "未標註課文"}, {"term": "不念舊惡", "meaning": "不記以往的過錯嫌隙。語出《論語．公冶長》。", "source": "未標註課文"}, {"term": "約法三章", "meaning": "漢高祖劉邦初入咸陽，臨時制定三條法律，與民共守。語出《史記．卷八．高祖本紀》。後用「約法三章」泛指事先約好或規定的事。", "source": "未標註課文"}, {"term": "栩栩如生", "meaning": "栩栩，生動可喜的樣子。語本《莊子．齊物論》。後用「栩栩如生」形容貌態逼真，彷彿具有生命力。", "source": "未標註課文"}, {"term": "凌雲壯志", "meaning": "高遠雄壯之志。見「壯志凌雲」條。", "source": "未標註課文"}, {"term": "壯志凌雲", "meaning": "雄壯豪邁的志向直衝天際。形容志氣高遠。語本三國魏．曹植〈學宮頌〉。", "source": "未標註課文"}, {"term": "同室操戈", "meaning": "「同室」，同住在一個房子的人，引申為自家人。語出《孟子．離婁下》。「操戈」，拿著兵器追殺。語本《左傳．昭公元年》。「同室操戈」指自家人彼此持戈相殺，用以比喻兄弟不睦或內部的爭鬥。", "source": "〈勸和論〉"}, {"term": "狼狽為奸", "meaning": "狼與狽相互搭配，傷害人命。語本唐．段成式《酉陽雜俎．卷一六．毛篇》。後用「狼狽為奸」比喻互相勾結做壞事。", "source": "〈勸和論〉"}, {"term": "咫尺天涯", "meaning": "咫，周代八寸叫咫。咫尺，比喻距離很近。「咫尺天涯」比喻相距雖近，卻有如相隔天涯一般，無緣相見。語本唐．李中〈宮詞〉二首之一。", "source": "〈勸和論〉"}, {"term": "竭澤而漁", "meaning": "澤，水流匯聚的地方。「竭澤而漁」指排盡澤水捕魚。比喻取盡所有，不留餘地。語出《呂氏春秋．孝行覽．義賞》。", "source": "〈勸和論〉"}, {"term": "玉石俱焚", "meaning": "美玉和石頭一同被燒毀。語出《書經．胤征》。後用「玉石俱焚」比喻不論賢愚、善惡、好壞同時受害，盡皆毀滅。", "source": "〈勸和論〉"}, {"term": "流離失所", "meaning": "「流離」，流亡離散。語出《漢書．卷二四．食貨志上》。「失所」，無處安身。語出漢．李陵〈與蘇武〉詩三首之一。「流離失所」形容轉徙離散，無處安身。", "source": "〈勸和論〉"}, {"term": "青面獠牙", "meaning": "青綠臉孔，長牙外露。形容面容非常凶惡可怕。", "source": "〈勸和論〉"}, {"term": "顧此失彼", "meaning": "注意這個，卻忽略了那個。謂作戰時不能全面防守。語本《隋書．卷五七．薛道衡列傳》。後多用「顧此失彼」指做事時不能全面兼顧。", "source": "〈勸和論〉"}, {"term": "革面洗心", "meaning": "猶「洗心革面」。見「洗心革面」條。", "source": "〈勸和論〉"}, {"term": "洗心革面", "meaning": "「洗心」，洗滌心胸，摒除惡念或雜念。語出《易經．繫辭上》。「革面」，改變面目。語出《易經．革卦》。「洗心革面」指除去邪思雜念，改變舊日面目；比喻澈底悔悟，改過遷善。", "source": "〈勸和論〉"}, {"term": "民不聊生", "meaning": "聊生，賴以維生。「民不聊生」指人民無法生活下去。形容百姓生活非常困苦。語本《戰國策．秦策四》。", "source": "〈勸和論〉"}, {"term": "逼上梁山", "meaning": "《水滸傳》中寫林冲因遭到誣陷，刺配滄州，終被逼上梁山，落草為寇。典出《水滸傳》第一一回。後用「逼上梁山」比喻被迫走上絕路，而做出自己不想做或不應做的事。", "source": "〈勸和論〉"}, {"term": "出奇制勝", "meaning": "發奇兵或用奇計制敵而獲勝。語本《孫子．勢篇》。後用「出奇制勝」比喻用奇特、創新的方法取得好效果。", "source": "〈勸和論〉"}, {"term": "雙管齊下", "meaning": "手握雙管同時作畫。語本唐．朱景玄《唐朝名畫錄．神品下．張藻》。後用「雙管齊下」比喻同時採用兩種辦法來做事。", "source": "〈勸和論〉"}, {"term": "暴殄天物", "meaning": "殄，音ㄊㄧㄢˇ，滅絕。天物，指鳥獸草木等自然界生物。「暴殄天物」指殘害各種生物。語出《書經．武成》。後用「暴殄天物」比喻蹧蹋物力，不知珍惜。", "source": "〈勸和論〉"}]
+const idiomFillSentences=[
+['他一心追求華麗包裝，反而忽略產品本身的品質，正是＿＿＿。','買櫝還珠'],
+['這項計畫只差最後一步就能完成，卻突然中止，實在是＿＿＿。','功虧一簣'],
+['他不斷向學長請教，不因對方年紀較輕而有所顧忌，符合＿＿＿的精神。','不恥下問'],
+['若只靠這種錯誤的方法尋找答案，無異於＿＿＿。','緣木求魚'],
+['消息才剛傳出，便迅速傳遍各地，可說是＿＿＿。','不脛而走'],
+['他面對選擇總是猶豫不決，遲遲無法表態，真是＿＿＿。','首鼠兩端'],
+['這位老師循循善誘，學生每次受教都感到如沐春風，可謂＿＿＿。','如坐春風'],
+['兩家店平日門庭若市，這家分店卻冷冷清清，幾乎＿＿＿。','門可羅雀'],
+['他只要遇到一點挫折就放棄，做事＿＿＿，難以持續進步。','一曝十寒'],
+['面對公共事務，他認為正義之事人人有責，總是＿＿＿。','當仁不讓']
+];
+const idiomUsageQuestions=[
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他做事一曝十寒，因此每天持續練習，從不間斷。','這間新店門庭若市，開幕後卻始終乏人問津。','老師講解深入淺出，讓我如坐春風，獲益良多。','他首鼠兩端，面對選擇總能立刻果斷決定。'],correct:2},
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他為了追求表面裝飾而忽略實用性，簡直是買櫝還珠。','他不脛而走地走到教室，準時參加考試。','面對責任，他總是當仁不讓地推給別人。','這位專家對領域十分熟悉，卻管窺蠡測、無所不知。'],correct:0},
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他怙惡不悛，知道錯誤後立刻改過自新。','消息不脛而走，很快便傳遍全校。','他一毛不拔，經常慷慨捐款幫助別人。','她妄自菲薄，總是認為自己能力遠勝眾人。'],correct:1},
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他任重道遠，肩負重要任務，仍持續努力。','他功虧一簣，因為一開始就沒有做任何事。','他道聽塗說，查證所有資料後才發布消息。','他見義勇為，看到不公不義卻選擇袖手旁觀。'],correct:0},
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他作姦犯科，始終遵守法律規定。','兩人程度半斤八兩，實力相當，難分高下。','他高瞻遠矚，只在意眼前利益而不顧未來。','她寸草春暉，形容父母對子女的養育之恩。'],correct:1},
+{q:'下列文句中的成語，何者使用最恰當？',opts:['他好逸惡勞，總是主動承擔最辛苦的工作。','他鞠躬盡瘁，為公務竭盡心力。','他患得患失，對任何得失都毫不在意。','這裡世外桃源，車水馬龍、喧鬧不已。'],correct:1}
+];
+const bank=[
+{id:1,category:'字義',prompt:"「因」其固然，技經肯綮之未嘗，而況大軱乎",answer:"因：依照",keys:["依照"],source:"《庖丁解牛》"},
+{id:2,category:'字義',prompt:"「因」人之力而敝之，不仁",answer:"因：憑藉",keys:["憑藉", "依靠", "依賴", "借助"],source:"《燭之武退秦師》"},
+{id:3,category:'字義',prompt:"靖之友劉文靜者與之狎，「因」文靜見之可也",answer:"因：憑藉",keys:["憑藉", "依靠", "依賴", "借助"],source:"《虯髯客傳》"},
+{id:4,category:'字義',prompt:"余「因」停機教子之餘，調藥助夫之暇",answer:"因：趁機",keys:["趁機", "趁著"],source:"《畫菊自序》"},
+{id:5,category:'字義',prompt:"今人有大功而擊之，不義也，不如「因」善遇之",answer:"因：趁機",keys:["趁機", "趁著"],source:"《鴻門宴》"},
+{id:6,category:'字義',prompt:"請以劍舞，「因」擊沛公於坐",answer:"因：趁機",keys:["趁機", "趁著"],source:"《鴻門宴》"},
+{id:7,category:'字義',prompt:"沛公起如廁，「因」招樊噲出",answer:"因：趁機",keys:["趁機", "趁著"],source:"《鴻門宴》"},
+{id:8,category:'字義',prompt:"「因」共入京",answer:"因：於是",keys:["於是", "因此"],source:"《虯髯客傳》"},
+{id:9,category:'字義',prompt:"「因」命家童列拜",answer:"因：於是",keys:["於是", "因此"],source:"《虯髯客傳》"},
+{id:10,category:'字義',prompt:"項王即日「因」留沛公，與飲",answer:"因：於是",keys:["於是", "因此"],source:"《鴻門宴》"},
+{id:11,category:'字義',prompt:"且「因」是而阻水不行，山漾之來，鹿港人家半入洪漫",answer:"因：因為",keys:["因為"],source:"《鹿港乘桴記》"},
+{id:12,category:'字義',prompt:"失其所「與」，不知",answer:"與：親近",keys:["親近", "結交"],source:"《燭之武退秦師》"},
+{id:13,category:'字義',prompt:"此樂留「與」山僧、遊客受用，安可為俗士道哉",answer:"與：給予",keys:["給予", "交給", "給", "給"],source:"《晚遊六橋待月記》"},
+{id:14,category:'字義',prompt:"則「與」斗卮酒",answer:"與：給予",keys:["給予", "交給", "給"],source:"《鴻門宴》"},
+{id:15,category:'字義',prompt:"則「與」一生彘肩",answer:"與：給予",keys:["給予", "交給", "給"],source:"《鴻門宴》"},
+{id:16,category:'字義',prompt:"玉斗一雙，欲「與」亞父",answer:"與：給予",keys:["給予", "交給", "給"],source:"《鴻門宴》"},
+{id:17,category:'字義',prompt:"昔者，仲尼「與」於蜡賓",answer:"與：參與",keys:["參與", "參加"],source:"《大同與小康》"},
+{id:18,category:'字義',prompt:"選賢「與」能，講信修睦",answer:"與：推舉（同「舉」）",keys:["推舉", "舉薦", "舉"],source:"《大同與小康》"},
+{id:19,category:'字義',prompt:"此樂留與山僧、遊客受用，「安」可為俗士道哉",answer:"安：怎麼",keys:["怎麼", "豈", "哪裡"],source:"《晚遊六橋待月記》"},
+{id:20,category:'字義',prompt:"沛公曰：「君『安』與項伯有故？」",answer:"安：怎麼",keys:["怎麼", "豈", "哪裡"],source:"《鴻門宴》"},
+{id:21,category:'字義',prompt:"臣死且不避，卮酒「安」足辭？",answer:"安：怎麼",keys:["怎麼", "豈", "哪裡"],source:"《鴻門宴》"},
+{id:22,category:'字義',prompt:"更「安」能由親及疏，而親隔府之漳人、親隔省之粵人乎？",answer:"安：怎麼",keys:["怎麼", "豈", "哪裡"],source:"《勸和論》"},
+{id:23,category:'字義',prompt:"固一世之雄也，而今「安」在哉",answer:"安：怎麼",keys:["怎麼", "哪裡"],source:"《赤壁賦》"},
+{id:24,category:'字義',prompt:"瞬息萬慮不「安」，而顧盼者足無停履",answer:"安：安心",keys:["安心", "安定"],source:"《虯髯客傳》"},
+{id:25,category:'字義',prompt:"「尋」向所誌，遂迷不復得路",answer:"尋：尋找、探求",keys:["尋找", "探求", "找尋", "找"],source:"《桃花源記》"},
+{id:26,category:'字義',prompt:"未果，「尋」病終",answer:"尋：不久",keys:["不久"],source:"《桃花源記》"},
+{id:27,category:'字義',prompt:"「去」來如龍，貨舶相望",answer:"去：往、到",keys:["往", "到"],source:"《鹿港乘桴記》"},
+{id:28,category:'字義',prompt:"余時為桃花所戀，竟不忍「去」湖上",answer:"去：離開",keys:["離開", "離去"],source:"《晚遊六橋待月記》"},
+{id:29,category:'字義',prompt:"比「去」，以手闔門",answer:"去：離開",keys:["離開", "離去"],source:"《項脊軒志》"},
+{id:30,category:'字義',prompt:"停數日，辭「去」",answer:"去：離開",keys:["離開", "離去"],source:"《桃花源記》"},
+{id:31,category:'字義',prompt:"而庭階寂寂，小鳥時來啄食，人至不「去」",answer:"去：離開",keys:["離開", "離去"],source:"《項脊軒志》"},
+{id:32,category:'字義',prompt:"如有不由此者，在執者「去」，眾以為殃",answer:"去：離開",keys:["離開", "離去"],source:"《諫逐客書》"},
+{id:33,category:'字義',prompt:"不問可否，不論曲直，非秦者「去」，為客者逐",answer:"去：離開",keys:["離開", "離去"],source:"《諫逐客書》"},
+{id:34,category:'字義',prompt:"相「去」萬餘里，各在天一涯",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《行行重行行》"},
+{id:36,category:'字義',prompt:"王做其作為，「去」牆數尺，奔而入",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《勞山道士》"},
+{id:37,category:'字義',prompt:"其海口「去」閩南之泉州，僅隔一海峽而遙",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鹿港乘桴記》"},
+{id:38,category:'字義',prompt:"項王軍在鴻門下，沛公軍在霸上，相「去」四十里",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鴻門宴》"},
+{id:39,category:'字義',prompt:"海天蒼蒼、海水茫茫，「去」之五里，迴為鹽場",answer:"去：距離",keys:["距離", "相距", "相隔"],source:"《鹿港乘桴記》"},
+{id:40,category:'字義',prompt:"既陳，盡「去」其帑，乃文簿鎖匙耳",answer:"去：除去",keys:["除去", "去除"],source:"《虯髯客傳》"},
+{id:41,category:'字義',prompt:"脫衣「去」帽，乃十八九佳麗人也，素面華衣而拜",answer:"去：除去",keys:["除去", "去除"],source:"《虯髯客傳》"},
+{id:42,category:'字義',prompt:"寄雁傳書「謝」不能",answer:"謝：推辭、拒絕",keys:["推辭", "拒絕"],source:"《寄黃幾復》"},
+{id:43,category:'字義',prompt:"回視，果在牆外矣。大喜，入「謝」",answer:"謝：表示感激、酬答",keys:["表示感激", "感激", "酬謝", "答謝", "道謝", "道謝", "感激"],source:"《勞山道士》"},
+{id:44,category:'字義',prompt:"噲拜「謝」，起，立而飲之",answer:"謝：表示感激、酬答",keys:["表示感激", "感激", "酬謝", "答謝", "道謝"],source:"《鴻門宴》"},
+{id:45,category:'字義',prompt:"謂沛公曰：「旦日不可不蚤自來『謝』項王」",answer:"謝：道歉",keys:["道歉", "謝罪"],source:"《鴻門宴》"},
+{id:46,category:'字義',prompt:"沛公旦日從百餘騎來見項王，至鴻門，「謝」曰：「臣與將軍戮力而攻秦」",answer:"謝：道歉",keys:["道歉", "謝罪"],source:"《鴻門宴》"},
+{id:47,category:'字義',prompt:"於是遂去，乃令張良留「謝」",answer:"謝：道歉",keys:["道歉", "謝罪"],source:"《鴻門宴》"},
+{id:48,category:'字義',prompt:"沛公已去，間至軍中，張良入「謝」",answer:"謝：道歉",keys:["道歉", "謝罪"],source:"《鴻門宴》"},
+{id:49,category:'字義',prompt:"使君「謝」羅敷：「寧可共載不？」",answer:"謝：詢問",keys:["詢問", "問"],source:"《陌上桑》"},
+{id:50,category:'字義',prompt:"飄飄乎如「遺」世獨立，羽化而登仙",answer:"遺：脫離、離開",keys:["脫離", "離開", "遺世"],source:"《赤壁賦》"},
+{id:51,category:'字義',prompt:"託「遺」響於悲風",answer:"遺：留下的",keys:["留下的", "遺留的"],source:"《赤壁賦》"},
+{id:52,category:'字義',prompt:"瞻顧「遺」跡，如在昨日，令人長號不自禁",answer:"遺：留下的",keys:["留下的", "遺留的"],source:"《項脊軒志》"},
+{id:53,category:'字義',prompt:"誠宜開張聖聽，以光先帝「遺」德",answer:"遺：留下的",keys:["留下的", "遺留的"],source:"《出師表》"},
+{id:54,category:'字義',prompt:"小學而大「遺」，吾未見其明也",answer:"遺：遺漏",keys:["遺漏", "漏掉"],source:"《師說》"},
+{id:55,category:'字義',prompt:"此皆良實，志慮忠純，是以先帝簡拔以「遺」陛下",answer:"遺：遺留",keys:["遺留", "留給"],source:"《出師表》"},
+{id:56,category:'字義',prompt:"親賢臣，遠小人，此先漢「所以」興隆也",answer:"所以：原因、緣故",keys:["原因", "緣故"],source:"《出師表》"},
+{id:57,category:'字義',prompt:"聖人之「所以」為聖，愚人之「所以」為愚",answer:"所以：原因、緣故",keys:["原因", "緣故"],source:"《師說》"},
+{id:58,category:'字義',prompt:"「所以」遣將守關者，備他盜之出入與非常也",answer:"所以：原因、緣故",keys:["原因", "緣故"],source:"《鴻門宴》"},
+{id:59,category:'字義',prompt:"此五帝三王之「所以」無敵也",answer:"所以：原因、緣故",keys:["原因", "緣故"],source:"《諫逐客書》"},
+{id:60,category:'字義',prompt:"此臣「所以」報先帝而忠陛下之職分也",answer:"所以：用來、用以",keys:["用來", "用以"],source:"《出師表》"},
+{id:61,category:'字義',prompt:"此非「所以」跨海內，制諸侯之術也",answer:"所以：用來、用以",keys:["用來", "用以"],source:"《諫逐客書》"},
+{id:62,category:'字義',prompt:"師者，「所以」傳道、授業、解惑也",answer:"所以：用來、用以",keys:["用來", "用以"],source:"《師說》"},
+{id:63,category:'字義',prompt:"「所以」飾後宮，充下陳、娛心意、說耳目者",answer:"所以：用來、用以",keys:["用來", "用以"],source:"《諫逐客書》"},
+{id:64,category:'字義',prompt:"視其「所以」，觀其所由，察其所安",answer:"所以：行為、所作所為",keys:["行為", "所作所為"],source:"《論語》"},
+{id:65,category:'字義',prompt:"臣不「勝」受恩感激",answer:"勝：盡、窮盡",keys:["盡", "窮盡", "全數的"],source:"《出師表》"},
+{id:66,category:'字義',prompt:"今裁三千家而已，可「勝」慨哉！",answer:"勝：盡、窮盡",keys:["盡", "窮盡", "全數的"],source:"《鹿港乘桴記》"},
+{id:67,category:'字義',prompt:"殺人如不能舉，刑人如恐不「勝」，天下皆叛之",answer:"勝：盡、窮盡",keys:["盡", "窮盡", "全數的"],source:"《鴻門宴》"},
+{id:68,category:'字義',prompt:"良宵「勝」樂，不可不同",answer:"勝：美好的、優美的",keys:["美好的", "優美的", "美好"],source:"《勞山道士》"},
+{id:69,category:'字義',prompt:"舊時欄楯，亦遂增「勝」",answer:"勝：美好的、優美的",keys:["美好的", "優美的", "美好"],source:"《項脊軒志》"},
+{id:70,category:'字義',prompt:"今宵最樂，然不「勝」酒力矣",answer:"勝：承受、禁得起",keys:["承受", "禁得起"],source:"《勞山道士》"},
+{id:71,category:'字義',prompt:"沛公不「勝」杯杓，不能辭",answer:"勝：承受、禁得起",keys:["承受", "禁得起"],source:"《鴻門宴》"},
+{id:72,category:'字義',prompt:"三「顧」臣於草廬之中",answer:"顧：拜訪",keys:["拜訪"],source:"《出師表》"},
+{id:73,category:'字義',prompt:"每移案，「顧」視無可置者",answer:"顧：看、回頭看",keys:["看", "回頭看", "回頭"],source:"《項脊軒志》"},
+{id:74,category:'字義',prompt:"瞻「顧」遺跡，如在昨日",answer:"顧：看、回頭看",keys:["看", "回頭看", "回頭"],source:"《項脊軒志》"},
+{id:75,category:'字義',prompt:"驚「顧」之間，已復為箸",answer:"顧：看、回頭看",keys:["看", "回頭看", "回頭"],source:"《勞山道士》"},
+{id:76,category:'字義',prompt:"大行不「顧」細謹，大禮不辭小讓",answer:"顧：顧及、在意",keys:["顧及", "在意"],source:"《鴻門宴》"},
+{id:77,category:'字義',prompt:"「顧」分類之害，甚於臺灣",answer:"顧：回顧、回想",keys:["回顧", "回想"],source:"《勸和論》"},
+{id:78,category:'字義',prompt:"隨煬帝之「幸」江都也",answer:"幸：親臨（帝王到某地）",keys:["親臨", "帝王親臨"],source:"《虯髯客傳》"},
+{id:79,category:'字義',prompt:"計之詳矣，「幸」無疑焉",answer:"幸：希望、但願",keys:["希望", "但願"],source:"《虯髯客傳》"},
+{id:80,category:'字義',prompt:"今日多「幸」，遇一妹",answer:"幸：幸運、幸好",keys:["幸運", "幸好"],source:"《虯髯客傳》"},
+{id:81,category:'字義',prompt:"財物無所取，婦女無所「幸」",answer:"幸：寵幸、寵愛",keys:["寵幸", "寵愛", "親近"],source:"《鴻門宴》"},
+{id:82,category:'字義',prompt:"今事有急，故「幸」來告良",answer:"幸：幸而、幸虧",keys:["幸而", "幸虧"],source:"《鴻門宴》"},
+{id:83,category:'字義',prompt:"猶「幸」市況凋零，為當道所不齒",answer:"幸：幸好、值得慶幸",keys:["幸好", "值得慶幸"],source:"《鹿港乘桴記》"},
+{id:84,category:'字音字形',prompt:"「淈」泥揚波",answer:"ㄍㄨˇ",keys:["ㄍㄨˇ"]},
+{id:85,category:'字音字形',prompt:"「倔」強",answer:"ㄐㄩㄝˊ",keys:["ㄐㄩㄝˊ"]},
+{id:86,category:'字音字形',prompt:"「恫」嚇",answer:"ㄉㄨㄥˋ",keys:["ㄉㄨㄥˋ"]},
+{id:87,category:'字音字形',prompt:"「胴」體",answer:"ㄉㄨㄥˋ",keys:["ㄉㄨㄥˋ"]},
+{id:88,category:'字音字形',prompt:"口「供」",answer:"ㄍㄨㄥ",keys:["ㄍㄨㄥ"]},
+{id:89,category:'字音字形',prompt:"「供」品",answer:"ㄍㄨㄥˋ",keys:["ㄍㄨㄥˋ"]},
+{id:90,category:'字音字形',prompt:"愧「怍」",answer:"ㄗㄨㄛˋ",keys:["ㄗㄨㄛˋ"]},
+{id:91,category:'字音字形',prompt:"「咋」舌",answer:"ㄗㄜˊ",keys:["ㄗㄜˊ"]},
+{id:92,category:'字音字形',prompt:"賄「賂」",answer:"ㄌㄨˋ",keys:["ㄌㄨˋ"]},
+{id:93,category:'字音字形',prompt:"炮「烙」",answer:"ㄌㄨㄛˋ",keys:["ㄌㄨㄛˋ"]},
+{id:94,category:'字音字形',prompt:"「烙」印",answer:"ㄌㄠˋ",keys:["ㄌㄠˋ"]},
+{id:95,category:'字義',prompt:"今棄擊甕「叩」缶而就《鄭》、《衛》，退彈箏而取韶處",answer:"叩：敲",keys:["敲","敲打"],source:"《諫逐客書》"},
+{id:96,category:'字義',prompt:"「叩」而與語，理甚玄妙",answer:"叩：叩頭拜見",keys:["叩頭拜見","叩頭","拜見"],source:"《勞山道士》"},
+{id:97,category:'字義',prompt:"「其」餒我於月宮，可乎？",answer:"其：表示希望的語氣",keys:["表示希望的語氣","希望的語氣"],source:"《勞山道士》"},
+{id:98,category:'字義',prompt:"「其」皆出於此乎？",answer:"其：推測的語氣",keys:["推測的語氣","推測語氣","大概"],source:"《師說》"},
+{id:99,category:'字義',prompt:"以亂易整，不武。吾「其」還也",answer:"其：還是",keys:["還是"],source:"《燭之武退秦師》"},
+{id:100,category:'字義',prompt:"其門人甚眾，「薄」暮畢集",answer:"薄：接近",keys:["接近","將近"],source:"《勞山道士》"},
+{id:101,category:'字義',prompt:"不宜妄自菲「薄」，引喻失義",answer:"薄：輕視",keys:["輕視","看輕"],source:"《出師表》"},
+{id:102,category:'字義',prompt:"鄰之厚，君之「薄」也",answer:"薄：少",keys:["少","減少"],source:"《燭之武退秦師》"},
+{id:103,category:'字義',prompt:"位卑則「足」羞，官盛則近諛",answer:"足：十分地、非常",keys:["十分地","非常","十分","很"],source:"《師說》"},
+{id:104,category:'字義',prompt:"「足」，宜早寢，勿誤樵蘇",answer:"足：滿足",keys:["滿足","足夠"],source:"《勞山道士》"},
+{id:105,category:'字義',prompt:"不「足」為外人道也",answer:"足：值得",keys:["值得","足以"],source:"《桃花源記》"},
+{id:106,category:'字義',prompt:"彼庸居餘氣，不「足」畏也",answer:"足：值得",keys:["值得","足以"],source:"《虯髯客傳》"},
+{id:107,category:'字義',prompt:"堅子不「足」與謀",answer:"足：值得",keys:["值得","足以"],source:"《鴻門宴》"},
+{id:108,category:'字義',prompt:"今南方已定，兵甲已「足」",answer:"足：足夠",keys:["足夠","充足","夠"],source:"《出師表》"},
+{id:109,category:'字義',prompt:"牆壁所不能隔，但得此法「足」矣",answer:"足：足夠",keys:["足夠","充足","夠"],source:"《勞山道士》"},
+{id:110,category:'字義',prompt:"「或」小有傳習，亦可慰求教之心",answer:"或：如果",keys:["如果","假如","倘若"],source:"《勞山道士》"},
+{id:111,category:'字義',prompt:"「或」曰：「衛公之兵法，半出髯所傳也」",answer:"或：有的人",keys:["有的人","有人"],source:"《虯髯客傳》"},
+{id:112,category:'字義',prompt:"句讀之不知，惑之不解，「或」師焉，「或」不焉",answer:"或：有的",keys:["有的","有些"],source:"《師說》"},
+{id:113,category:'字義',prompt:"「或」當龍戰三十載，建少功業",answer:"或：也許",keys:["也許","或許","可能"],source:"《虯髯客傳》"},
+{id:114,category:'字義',prompt:"每見師行處，牆壁所不能隔，「但」得此法足矣",answer:"但：只、僅",keys:["只","僅","只、僅"],source:"《勞山道士》"},
+{id:115,category:'字義',prompt:"來歸相怨怒，「但」坐觀羅敷",answer:"但：只、僅",keys:["只","僅","只、僅"],source:"《陌上桑》"},
+{id:116,category:'字義',prompt:"「固」先乎吾",answer:"固：本來、確實",keys:["本來", "確實"],source:"《師說》"},
+{id:117,category:'字義',prompt:"若夫銀鉤鐵畫，「固」屬難窺",answer:"固：本來、確實",keys:["本來", "確實"],source:"《畫菊自序》"},
+{id:118,category:'字義',prompt:"我「固」謂不能作苦",answer:"固：本來、確實",keys:["本來", "確實"],source:"《勞山道士》"},
+{id:119,category:'字義',prompt:"虎嘯風生，龍吟雲萃，「固」非偶然也",answer:"固：本來、確實",keys:["本來", "確實"],source:"《虯髯客傳》"},
+{id:120,category:'字義',prompt:"昔之盛，「固」余所不見，而其未至於斯之衰也，尚為余少時所目睹",answer:"固：本來、確實",keys:["本來", "確實"],source:"《鹿港乘桴記》"},
+{id:121,category:'字義',prompt:"「固」不如也，且為之奈何？",answer:"固：本來、確實",keys:["本來", "確實"],source:"《鴻門宴》"},
+{id:122,category:'字義',prompt:"烈士不欺人，「固」無畏",answer:"固：本來、確實",keys:["本來", "確實"],source:"《虯髯客傳》"},
+{id:123,category:'字義',prompt:"「固」一世之雄也，而今安在哉",answer:"固：的確、確實",keys:["的確", "確實"],source:"《赤壁賦》"},
+{id:124,category:'字義',prompt:"他人見問，「固」不言，兄之問，則無隱耳",answer:"固：堅決",keys:["堅決", "堅定"],source:"《虯髯客傳》"},
+{id:125,category:'字義',prompt:"大人世及以為禮，城郭溝池以為「固」",answer:"固：鞏固",keys:["鞏固", "防禦"],source:"《大同與小康》"},
+{id:126,category:'字義',prompt:"日本官吏「固」云欲以阜庶民也",answer:"固：本來、確實",keys:["本來", "確實"],source:"《鹿港乘桴記》"},
+{id:127,category:'字義',prompt:"送諸天下之大，「舉」可以如是行矣",answer:"舉：全部、都",keys:["全部", "都"],source:"《勞山道士》"},
+{id:128,category:'字義',prompt:"選賢與「舉」能，講信修睦",answer:"舉：舉用、推舉",keys:["舉用", "推舉", "選拔"],source:"《大同與小康》"},
+{id:129,category:'字義',prompt:"是以眾議「舉」舜為督",answer:"舉：舉用、推舉",keys:["舉用", "推舉", "選拔"],source:"《出師表》"},
+{id:130,category:'字義',prompt:"獲楚、魏之師，「舉」地千里，至今治強",answer:"舉：獲取",keys:["獲取", "攻取"],source:"《諫逐客書》"},
+{id:131,category:'字義',prompt:"殺人如不能「舉」，刑人如恐不勝",answer:"舉：盡、完",keys:["盡", "完", "全部"],source:"《鴻門宴》"},
+{id:132,category:'字義',prompt:"素髮垂領，而神「觀」爽邁",answer:"觀：容貌儀態",keys:["容貌儀態", "儀態"],source:"《勞山道士》"},
+{id:133,category:'字義',prompt:"梅花為寒所勒，與杏、桃相次開發，尤為奇「觀」",answer:"觀：景象",keys:["景象", "景觀", "景色"],source:"《晚由六橋待月記》"},
+{id:134,category:'字義',prompt:"張功甫玉照堂故物也，念往「觀」之",answer:"觀：觀看",keys:["觀看", "觀賞", "看"],source:"《晚由六橋待月記》"},
+{id:135,category:'字義',prompt:"則已摭鹿港之首尾而全「觀」之矣",answer:"觀：觀看",keys:["觀看", "觀察"],source:"《鹿港乘桴記》"},
+{id:136,category:'字義',prompt:"王俱與藉首，遂留「觀」中",answer:"觀：道教廟宇",keys:["道教廟宇", "道觀"],source:"《勞山道士》"},
+{id:137,category:'字義',prompt:"仲尼與於蠟賓，事畢，出游於「觀」之上",answer:"觀：城外防禦平台",keys:["城外防禦平台", "防禦平台"],source:"《大同與小康》"},
+{id:138,category:'字義',prompt:"「縱」不能得長生術，或小有傳習，亦可慰求教之心",answer:"縱：即使",keys:["即使", "縱使"],source:"《勞山道士》"},
+{id:139,category:'字義',prompt:"「縱」一葦之所如，凌萬頃之茫然",answer:"縱：任憑",keys:["任憑", "任由"],source:"《赤壁賦》"},
+{id:140,category:'字義',prompt:"「微」夫人之力不及此",answer:"微：無、沒有",keys:["無", "沒有"],source:"《燭之武退秦師》"},
+{id:141,category:'字義',prompt:"有良田、美池、桑、竹之「屬」",answer:"屬：類（ㄕㄨˇ）",keys:["類", "種類"],source:"《桃花源記》"},
+{id:142,category:'字義',prompt:"不者，若「屬」皆且為所虜！",answer:"屬：類（ㄕㄨˇ）",keys:["類", "同類", "你們"],source:"《鴻門宴》"},
+{id:143,category:'字義',prompt:"奪項王天下者，必沛公也，吾「屬」今為之虜矣！",answer:"屬：類（ㄕㄨˇ）",keys:["類", "同類", "我們"],source:"《鴻門宴》"},
+{id:144,category:'字義',prompt:"舉酒「屬」客，誦明月之詩，歌窈窕之章",answer:"屬：勸請（ㄓㄨˇ）",keys:["勸請", "邀請"],source:"《赤壁賦》"},
+{id:145,category:'字義',prompt:"駕一葉之扁舟，舉匏樽以相「屬」",answer:"屬：勸請（ㄓㄨˇ）",keys:["勸請", "邀請"],source:"《赤壁賦》"},
+{id:146,category:'字義',prompt:"若夫銀鉤鐵畫，固「屬」難窺",answer:"屬：是",keys:["是", "屬於"],source:"《畫菊自序》"},
+{id:147,category:'字義',prompt:"「屬」予作文以記之",answer:"屬：請託",keys:["請託", "委託", "囑託"],source:"《岳陽樓記》"},
+{id:148,category:'字義',prompt:"顧分類之害，甚於臺灣，臺「屬」尤甚於淡之新、猛",answer:"屬：區域",keys:["區域", "地方"],source:"《勸和論》"},
+{id:149,category:'字義',prompt:"淡「屬」素教古處，新、猛尤為菁華所聚之區",answer:"屬：區域",keys:["區域", "地方"],source:"《勸和論》"},
+{id:150,category:'字義',prompt:"苟非吾之所有，「雖」一毫而莫取",answer:"雖：即使",keys:["即使", "縱使"],source:"《赤壁賦》"},
+{id:151,category:'字義',prompt:"陳設盤盞之盛，「雖」王公家不件也",answer:"雖：即使",keys:["即使", "縱使"],source:"《虯髯客傳》"},
+{id:152,category:'字義',prompt:"「雖」正人君子，亦受其牽制而或朋從之也",answer:"雖：即使",keys:["即使", "縱使"],source:"《勸和論》"},
+{id:153,category:'字義',prompt:"蹇「雖」貧，亦有心者焉",answer:"雖：雖然",keys:["雖然", "即便如此"],source:"《虯髯客傳》"},
+{id:154,category:'字義',prompt:"正襟「危」坐而問客曰",answer:"危：端正",keys:["端正", "正"],source:"《赤壁賦》"},
+{id:155,category:'字義',prompt:"今天下三分，益州疲弊，此誠「危」急存亡之秋也",answer:"危：不安全",keys:["不安全", "危險", "危急"],source:"《出師表》"},
+{id:156,category:'字義',prompt:"受任於敗軍之際，奉命於「危」難之間",answer:"危：不安全",keys:["不安全", "危險", "危難"],source:"《出師表》"},
+{id:157,category:'字義',prompt:"國「危」矣！若使燭之武見秦君，師必退",answer:"危：不安全",keys:["不安全", "危險"],source:"《燭之武退秦師》"},
+{id:158,category:'字義',prompt:"內自虛而外樹怨於諸侯，求國無「危」，不可得也",answer:"危：不安全",keys:["不安全", "危險"],source:"《諫逐客書》"},
+{id:159,category:'字義',prompt:"無復知所負荷，有扶「危」持顛之心",answer:"危：不安全",keys:["不安全", "危險", "危難"],source:"《虯髯客傳》"},
+{id:160,category:'字義',prompt:"蓋「將」自其變者而觀之，則天地曾不能以一瞬",answer:"將：如果",keys:["如果", "假如"],source:"《赤壁賦》"},
+{id:161,category:'字義',prompt:"若不關秦，「將」焉取之？",answer:"將：將要、即將",keys:["將要", "即將"],source:"《燭之武退秦師》"},
+{id:162,category:'字義',prompt:"「將」余之贈，以佐真主，贊功業，勉之哉！",answer:"將：把",keys:["把"],source:"《虯髯客傳》"},
+{id:163,category:'字義',prompt:"移風「易」俗，民以殷盛，國以富強",answer:"易：改變",keys:["改變", "變更"],source:"《諫逐客書》"},
+{id:164,category:'字義',prompt:"以亂「易」整，不武",answer:"易：替換",keys:["替換", "交換", "取代"],source:"《燭之武退秦師》"},
+{id:165,category:'字義',prompt:"儷白妃青，亦非「易」事",answer:"易：容易",keys:["容易", "簡單"],source:"《畫菊自序》"},
+];
+let session=[],answers=[],index=0,mode='immediate',retryList=[],retryAnswers=[],stage='main',meaningMode='short';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(page){
+  const practice = page==='practice', library=page==='library', weakness=page==='weakness';
+  $('practicePage').classList.toggle('hidden',!practice);
+  $('libraryPage').classList.toggle('hidden',!library);
+  $('weaknessPage').classList.toggle('hidden',!weakness);
+  $('practiceTab').classList.toggle('active',practice);
+  $('libraryTab').classList.toggle('active',library);
+  $('weaknessTab').classList.toggle('active',weakness);
+  if(library) libraryBackHome();
+  if(weakness) renderWeaknessAnalysis();
+}
+const libraryScreens=['libraryHome','chineseLibrary','meaningLibrary','idiomLibrary','nationalLibrary','fourBooksLibrary','fourCategoryLibrary','nationalTopicLibrary','classicalLibrary','classicalArticle'];
+function showLibraryScreen(id){
+  libraryScreens.forEach(screen=>$ (screen).classList.toggle('hidden',screen!==id));
+}
+function libraryBackHome(){showLibraryScreen('libraryHome')}
+function searchLibrary(raw){
+  const query=String(raw||'').trim().toLocaleLowerCase();
+  const box=$('librarySearchResults');
+  if(!query){box.classList.add('hidden');box.innerHTML='';return}
+  const results=[];
+  const add=(category,title,detail,type,index)=>results.push({category,title,detail,type,index});
+  idiomBank.forEach((x,i)=>{if([x.term,x.meaning,x.source||''].join(' ').toLocaleLowerCase().includes(query))add('成語',x.term,x.meaning,'idiom',i)});
+  bank.filter(x=>x.category==='字義').forEach((x,i)=>{if([x.prompt,x.answer,x.source||''].join(' ').toLocaleLowerCase().includes(query))add('字義',x.prompt,x.answer+'｜'+(x.source||'未標示'),'meaning',x.id)});
+  Object.entries(classicalArticles).forEach(([key,a])=>{if([a.title,a.original,a.translation].join(' ').toLocaleLowerCase().includes(query))add('文言文文庫',a.title,'原文與白話翻譯','classical',key)});
+  categories.forEach(name=>{if(name.toLocaleLowerCase().includes(query))add('分類',name,'開啟此分類','category',name)});
+  if('四庫全書'.includes(query))add('國學常識','四庫全書','經、史、子、集四部','national','four');
+  box.classList.remove('hidden');
+  box.innerHTML=results.length?`<div class="library-search-count">找到 ${results.length} 筆資料</div>`+results.slice(0,60).map((r,i)=>`<button type="button" class="library-search-result" onclick="openLibrarySearchResult(${JSON.stringify(r.type)},${JSON.stringify(r.index)})"><span class="library-search-category">${esc(r.category)}</span><strong>${esc(r.title)}</strong><span>${esc(r.detail)}</span></button>`).join(''):'<div class="library-search-empty">找不到符合的資料。</div>';
+}
+function openLibrarySearchResult(type,key){
+  if(type==='idiom'){openIdiomLibrary();const el=$('idiomLibraryItems').querySelector(`[data-idiom-index="${key}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(type==='meaning'){openMeaning();const el=$('meaningLibraryList').querySelector(`[data-meaning-id="${key}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(type==='classical'){openClassicalArticle(key);return}
+  if(type==='category'){if(key==='成語')openIdiomLibrary();else if(key==='字義')openMeaning();else if(key==='國學常識')openNationalLibrary();else openLibrarySubject();return}
+  if(type==='national')openNationalLibrary();
+}
+function openLibrarySubject(){showLibraryScreen('chineseLibrary')}
+function openMeaning(){showLibraryScreen('meaningLibrary');renderMeaningLibrary()}
+function openNationalLibrary(){showLibraryScreen('nationalLibrary')}
+function openFourBooks(){showLibraryScreen('fourBooksLibrary')}
+const classicalArticles={
+ wolf:{title:'蒲松齡〈狼〉三則之一',original:`有屠人貨肉歸，日已暮。欻一狼來，瞰擔中肉，似甚涎垂，步亦步，尾行數里。屠懼，示之以刃，則稍卻；即走，又從之。\n\n屠無計，默念狼所欲者肉，不如姑懸諸樹而蚤取之。遂鉤肉，翹足掛樹間，示以空空。狼乃止。屠即徑歸。\n\n昧爽，往取肉，遙望樹上懸巨物，似人縊死狀，大駭。逡巡近之，則死狼也。仰首審視，見口中含肉，肉鉤刺狼腭，如魚吞餌。\n\n時狼革價昂，直十餘金，屠小裕焉。緣木求魚，狼則罹之，亦可笑已。`,translation:`有一個屠夫賣完肉回家時，天色已經晚了。突然有一隻狼出現，窺看扁擔中的肉，似乎非常想吃，一步一步跟著屠夫，尾隨了好幾里路。屠夫感到害怕，便拿刀給狼看，狼才稍微退後；但屠夫一走，狼又跟了上來。\n\n屠夫想不出辦法，心裡默默地想：「狼想要的東西就是肉，不如暫時把肉掛在樹上，等天亮再來取。」於是他用鉤子鉤住肉，踮起腳把肉掛在樹枝間，讓狼看到扁擔已經空了。狼這才停止跟隨。屠夫便直接回家。\n\n天剛亮時，屠夫前來取肉，遠遠望見樹上掛著一個巨大的東西，看起來像有人上吊的樣子，嚇了一大跳。他猶豫了一會兒，走近一看，原來是一隻死狼。屠夫抬頭仔細查看，發現狼嘴裡含著肉，肉鉤刺穿了狼的上顎，就像魚吞下魚餌一樣。\n\n當時狼皮價格很高，價值十多兩銀子，屠夫因此稍微富裕了一些。這隻狼想爬樹取魚，結果反而遭了災，真是令人覺得好笑啊！`},
+ liuruan:{title:'劉義慶《幽明錄》漢明帝永平五年',original:`漢明帝永平五年，剡縣劉晨、阮肇共入天台山取穀皮。迷不得返，經十三日，糧食乏盡，飢餒殆死。\n\n遙望山上有一桃樹，大有子實，而絕巖邃澗，永無登路。攀緣藤葛，乃得至上。各啖數枚，而飢止體充。\n\n復下山，持杯取水，欲盥漱。見蕪菁葉從山腹流出，甚鮮新，復一杯流出，有胡麻飯糝。相謂曰：「此知去人徑不遠。」便共沒水，逆流二三里，得度山出一大溪，溪邊有二女子，姿質妙絕。見二人持杯出，便笑曰：「劉、阮二郎，捉向所失流杯來。」晨、肇既不識之，緣二女便呼其姓，如似有舊，乃相見忻喜。問：「來何晚耶？」因邀還家。\n\n其家筒瓦屋，南壁及東壁下各有一大床，皆施絳羅帳，帳角懸鈴，金銀交錯。床頭各有十侍婢，敕云：「劉、阮二郎，經涉山阻，向雖得瓊實，猶尚虛弊，可速作食。」食胡麻飯、山羊脯、牛肉甚甘美。\n\n食畢行酒，有一群女來，各持三五桃子，笑而言：「賀汝婿來。」酒酣作樂，劉、阮欣怖交並。至暮，令各就一帳宿，女往就之，言聲清婉，令人忘憂。\n\n十日後，欲求還去。女云：「君已來是，宿福所牽，何復欲還耶？」遂停半年。氣候草木是春時，百鳥啼鳴，更懷悲思，求歸甚苦。女曰：「罪牽君，當可如何？」遂呼前來女子有三四十人，集會奏樂，共送劉、阮，指示還路。\n\n既出，親舊零落，邑屋改異，無復相識。問訊得七世孫，傳聞上世入山，迷不得歸。至晉太元八年，忽復去，不知何所。`,translation:`漢明帝永平五年，剡縣有兩個人，名叫劉晨和阮肇，一起進入天台山採取穀皮。兩人迷路，無法返回，經過十三天，糧食全部吃完，餓得幾乎快要死了。\n\n他們遠遠望見山上有一棵桃樹，結了許多果實，但是桃樹位於陡峭的山巖和幽深的山澗之間，完全沒有可以攀登的道路。兩人便攀著藤蔓和葛藤，終於爬到樹上。各自吃了幾顆桃子，飢餓感消失，身體也恢復了力氣。\n\n兩人又下山，拿著杯子取水，準備洗臉漱口。這時看見蕪菁的葉子從山腰流出，十分新鮮，接著又有一個杯子漂流出來，裡面裝著胡麻飯的飯粒。兩人互相說：「由此可知，離有人居住的道路應該不遠了。」於是兩人一起潛入水中，逆著水流前進了兩三里，穿過山谷後，來到一條大溪旁。溪邊有兩位女子，容貌和氣質都十分出眾。她們看見兩人拿著杯子出現，便笑著說：「劉、阮兩位郎君，請把剛才弄丟的漂流杯拿來。」劉晨和阮肇原本不認識她們，但兩位女子卻能直接叫出他們的姓氏，好像彼此早就認識一樣，於是雙方高興地見面。女子問：「你們怎麼現在才來呢？」接著便邀請兩人到家中作客。\n\n她們的家是筒瓦屋，南面和東面的牆壁下各有一張大床，床上都掛著深紅色的絲綢帳子，帳角掛著鈴鐺，金銀裝飾交錯其間。每張床旁邊都有十名侍女。女子吩咐說：「劉、阮兩位郎君，經歷山路的阻礙，雖然剛才吃了仙桃，但身體仍然十分虛弱，快去準備食物。」於是端上胡麻飯、羊肉乾和牛肉，味道都十分鮮美。\n\n吃完飯後，大家開始飲酒。有一群女子前來，每個人手裡拿著三、五顆桃子，笑著說：「恭喜你們的女婿來了。」酒喝得正盡興，大家便一起奏樂作樂。劉晨和阮肇既高興又害怕，心情十分複雜。到了傍晚，女子安排兩人各自住進一個帳子，並親自前往陪伴，說話的聲音溫柔婉轉，使人忘卻憂愁。\n\n十天後，兩人想要回家。女子說：「你們既然已經來到這裡，這是前世的福分所牽引，為什麼還想回去呢？」於是兩人又留下來住了半年。當時氣候和草木都像春天一樣，百鳥不停鳴叫，但兩人卻更加思念故鄉，充滿憂愁，迫切地想要回家。女子說：「你們受到命運牽引，我又能怎麼辦呢？」於是召集之前前來的女子，大約有三、四十人，聚集在一起演奏音樂，共同送別劉晨和阮肇，並指引他們回家的道路。\n\n兩人離開後，發現親戚朋友早已凋零離散，村莊和房屋也都改變了，再也沒有認識的人。他們四處打聽，才找到自己的第七代子孫。子孫告訴他們，聽祖先傳說，上幾代有人進山後迷路，一直沒有回來。到了晉朝太元八年，兩人又突然離去，不知道去了哪裡。`}
+};
+function openClassicalLibrary(){showLibraryScreen('classicalLibrary')}
+function openClassicalArticle(key){const a=classicalArticles[key];$('classicalArticleTitle').textContent=a.title;$('classicalArticleCrumb').textContent=a.title;$('classicalOriginal').textContent=a.original;$('classicalTranslation').textContent=a.translation;showLibraryScreen('classicalArticle')}
+let currentFourCategory='經部';
+const fourBookData={
+  '經部':{intro:'經部分為五經、四書、十三經。',items:['五經','四書','十三經']},
+  '史部':{intro:'史部分類已建立，內容待整理。',items:[]},
+  '子部':{intro:'子部收錄以下學派與類別。',items:['儒家','道家','墨家','法家','小說家']},
+  '集部':{intro:'集部收錄以下文學體裁與文學運動。',items:['楚辭','賦體','樂府詩','古詩','近體詩','宋詞','元曲','古文運動','駢文']}
+};
+function openFourCategory(name){
+  currentFourCategory=name;
+  const data=fourBookData[name];
+  $('fourCategoryCrumb').textContent=name;
+  $('fourCategoryTitle').textContent=name;
+  $('fourCategoryIntro').textContent=data.intro;
+  $('fourCategoryItems').innerHTML=data.items.length
+    ? data.items.map(item=>`<button class="library-tile" style="margin:7px 0;width:100%" onclick="openNationalTopic('${item}')"><strong>${item}</strong></button>`).join('')
+    : '<p class="library-note">目前尚未加入細項，之後可以繼續整理。</p>';
+  showLibraryScreen('fourCategoryLibrary');
+}
+let topicParent='fourCategory';
+function openNationalTopic(name){
+  $('nationalTopicTitle').textContent=name;
+  $('nationalTopicCrumb').textContent=name;
+  const isThirteen=name==='十三經';
+  topicParent=isThirteen?'fourCategory':(currentFourCategory==='經部'&&['詩經','尚書','易經','周禮','儀禮','禮記','左傳','公羊傳','穀梁傳','論語','孟子','孝經','爾雅'].includes(name)?'十三經':'fourCategory');
+  $('topicBackButton').textContent=topicParent==='十三經'?'十三經':currentFourCategory;
+  $('nationalTopicIntro').textContent=isThirteen?'十三經包含以下十三部典籍。':'此主題頁面已建立，內容可再逐項整理加入。';
+  const classics=['詩經','尚書','易經','周禮','儀禮','禮記','左傳','公羊傳','穀梁傳','論語','孟子','孝經','爾雅'];
+  $('nationalTopicItems').innerHTML=isThirteen
+    ? classics.map(item=>`<button class="library-tile" style="margin:7px 0;width:100%" onclick="openNationalTopic('${item}')"><strong>${item}</strong></button>`).join('')
+    : '';
+  showLibraryScreen('nationalTopicLibrary');
+}
+function backToFourCategory(){
+  if(topicParent==='十三經'){openNationalTopic('十三經');return}
+  openFourCategory(currentFourCategory);
+}
+function updateMeaningLibraryCounts(){
+  const count = bank.filter(q => q.category === '字義').length;
+  const homeCount = document.getElementById('meaningHomeCount');
+  const pageCount = document.getElementById('meaningLibraryCount');
+  if (homeCount) homeCount.textContent = count;
+  if (pageCount) pageCount.textContent = count;
+}
+const ANSWER_STATS_KEY='studyflow_answer_stats_v1';
+function readAnswerStats(){try{const data=JSON.parse(localStorage.getItem(ANSWER_STATS_KEY)||'{}');return data&&typeof data==='object'?data:{}}catch(e){return {}}}
+let answerStats=readAnswerStats();
+function questionStatKey(q){return String(q.id ?? (q.category+'|'+q.prompt))}
+function recordAnswer(q,answer){
+  const key=questionStatKey(q),ok=isCorrect(q,answer);
+  const item=answerStats[key]||{id:key,category:q.category||'其他',prompt:q.prompt||'',correct:0,incorrect:0,attempts:0};
+  item.attempts=(item.attempts||0)+1;
+  if(ok)item.correct=(item.correct||0)+1;else item.incorrect=(item.incorrect||0)+1;
+  item.accuracy=item.correct/item.attempts;
+  item.category=q.category||item.category;item.prompt=q.prompt||item.prompt;
+  answerStats[key]=item;
+  try{localStorage.setItem(ANSWER_STATS_KEY,JSON.stringify(answerStats))}catch(e){}
+}
+function getQuestionStat(q){return answerStats[questionStatKey(q)]||null}
+function getStatLevel(stat){
+  if(!stat||stat.attempts<1)return '尚未判定';
+  const rate=stat.correct/stat.attempts;
+  return rate<0.4?'不熟':rate<0.8?'普通':'熟悉';
+}
+function renderWeaknessAnalysis(){
+  const entries=Object.values(answerStats).filter(x=>x&&x.attempts>=5);
+  const weak=entries.filter(x=>getStatLevel(x)==='不熟').sort((a,b)=>(a.correct/a.attempts)-(b.correct/b.attempts));
+  const normal=entries.filter(x=>getStatLevel(x)==='普通').length;
+  const known=entries.filter(x=>getStatLevel(x)==='熟悉').length;
+  $('weaknessSummary').textContent=`已達判定門檻：${entries.length} 題｜不熟 ${weak.length} 題｜普通 ${normal} 題｜熟悉 ${known} 題`;
+  if(!weak.length){$('weaknessList').innerHTML='<div class="empty">目前沒有答對率低於 40% 的題目。只要有作答紀錄，就會納入分析。</div>';return}
+  const groups={};weak.forEach(x=>(groups[x.category]??=[]).push(x));
+  $('weaknessList').innerHTML=Object.entries(groups).map(([category,items])=>`<div style="margin-top:14px"><h3>${esc(category)}</h3>${items.map(x=>`<article class="question-item"><div class="row"><b>${esc(x.prompt)}</b><span class="pill wrong">${Math.round(x.correct/x.attempts*100)}%</span></div><div class="small" style="margin-top:6px">答對 ${x.correct} 次｜答錯 ${x.incorrect} 次｜作答 ${x.attempts} 次</div></article>`).join('')}</div>`).join('');
+}
+function practiceWeakQuestions(){
+  $('familiarityFilter').value='dataWeak';
+  document.querySelectorAll('#categories input').forEach(x=>x.checked=true);
+  $('questionLimit').value='';clearCountSelection();showPage('practice');updateCount();
+}
+const FAMILIARITY_KEY='studyflow_question_familiarity_v1';
+function readFamiliarity(){try{return JSON.parse(localStorage.getItem(FAMILIARITY_KEY)||'{}')}catch(e){return {}}}
+let familiarityMap=readFamiliarity();
+function saveFamiliarity(){try{localStorage.setItem(FAMILIARITY_KEY,JSON.stringify(familiarityMap))}catch(e){}}
+function familiarityTools(id){
+  const value=familiarityMap[String(id)]||'';
+  const labels=[['known','熟悉'],['normal','普通'],['weak','不熟']];
+  return `<div class="familiarity-tools"><span class="familiarity-label">熟悉度</span>${labels.map(([v,label])=>`<button type="button" class="${value===v?'active':''}" onclick="setFamiliarity('${esc(id)}','${v}')">${label}</button>`).join('')}<button type="button" class="${!value?'active':''}" onclick="setFamiliarity('${esc(id)}','')">未標記</button></div>`;
+}
+function setFamiliarity(id,value){id=String(id);if(value)familiarityMap[id]=value;else delete familiarityMap[id];saveFamiliarity();renderMeaningLibrary();refreshQuizFamiliarity();updateCount()}
+function setCurrentFamiliarity(value){const q=currentQuestion();if(!q)return;if(value)familiarityMap[String(q.id)]=value;else delete familiarityMap[String(q.id)];saveFamiliarity();refreshQuizFamiliarity();updateCount()}
+function refreshQuizFamiliarity(){const box=$('quizFamiliarity');if(!box)return;const q=typeof currentQuestion==='function'?currentQuestion():null;if(!q)return;const value=familiarityMap[String(q.id)]||'';box.querySelectorAll('button[data-familiarity]').forEach(b=>b.classList.toggle('active',b.dataset.familiarity===value))}
+function filterByFamiliarity(pool){
+  const filter=$('familiarityFilter')?.value||'all';if(filter==='all')return pool;
+  if(filter==='dataWeak')return pool.filter(q=>getStatLevel(getQuestionStat(q))==='不熟');
+  return pool.filter(q=>{const value=familiarityMap[String(q.id)]||'';if(filter==='excludeKnown')return value!=='known';if(filter==='lessKnown')return value==='normal'||value==='weak';if(filter==='unknown')return value==='weak';return true});
+}
+function renderMeaningLibrary(){
+  updateMeaningLibraryCounts();
+  const meanings=bank.filter(q=>q.category==='字義');
+  $('meaningLibraryList').innerHTML=meanings.map((q,i)=>`<article class="reading-card" data-meaning-id="${esc(q.id)}"><div class="reading-label">第 ${i+1} 則・原文</div><div class="reading-prompt">${esc(q.prompt)}</div><div class="reading-label">字義解釋</div><div class="reading-answer">${esc(q.answer)}</div><div class="reading-source">出處：${esc(q.source||'未標示')}</div>${familiarityTools(q.id)}</article>`).join('');
+}
+function openIdiomLibrary(){
+  showLibraryScreen('idiomLibrary');
+  const count=$('idiomLibraryCount');
+  if(count) count.textContent=idiomBank.length;
+  $('idiomLibraryItems').innerHTML=idiomBank.map((x,i)=>`<div class="reading-card" data-idiom-index="${i}"><b>${esc(x.term)}</b><p style="margin:6px 0 0">${esc(x.meaning)}</p>${x.source?`<div class="reading-source">${esc(x.source)}</div>`:''}</div>`).join('');
+}
+function toggleMeaningLibraryModes(){ $('meaningLibraryModes').classList.toggle('hidden'); }
+function startMeaningPractice(mode){
+  showPage('practice');
+  document.querySelectorAll('#categories input').forEach(x=>x.checked=(x.value==='字義'));
+  const radio=document.querySelector(`input[name="meaningMode"][value="${mode}"]`); if(radio) radio.checked=true;
+  $('questionLimit').value=''; clearCountSelection(); updateCount();
+  $('setup').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function clearCountSelection(){document.querySelectorAll('.count-option').forEach(b=>{b.classList.remove('active');b.textContent=b.dataset.count==='all'?'全部':b.dataset.count+' 題'})}
+function init(){
+  updateMeaningLibraryCounts();
+  $('categories').innerHTML=categories.map(c=>`<label class="cat"><input type="checkbox" value="${c}" checked> ${c}</label>`).join('');
+  updateCount();
+  $('categories').addEventListener('change',updateCount);
+  $('countOptions').addEventListener('click',e=>{const b=e.target.closest('button[data-count]');if(!b)return;clearCountSelection();b.classList.add('active');b.textContent=b.dataset.count==='all'?'✓ 全部':b.dataset.count+' 題';$('questionLimit').value=b.dataset.count==='all'?'':b.dataset.count;updateCount()});
+  $('questionLimit').addEventListener('input',clearCountSelection);
+  $('familiarityFilter').addEventListener('change',()=>{$('questionLimit').value='';clearCountSelection();updateCount()});
+  document.querySelectorAll('input[name="meaningMode"]').forEach(input=>input.addEventListener('change',updateCount));
+}
+function selectAll(v){document.querySelectorAll('#categories input').forEach(x=>x.checked=v);updateCount()}
+function currentMeaningMode(selected){
+  return selected.length===1&&selected[0]==='字義'
+    ?document.querySelector('input[name="meaningMode"]:checked').value
+    :'short';
+}
+function eligibleMeaningPool(mode,pool){
+  if(mode==='meaningChoice') return pool.filter(q=>buildMeaningChoice(q,pool).type==='choice');
+  if(mode==='sameMeaning') return pool.filter(q=>buildSameMeaning(q,pool).type==='choice');
+  return pool;
+}
+function updateCount(){
+  const selected=[...document.querySelectorAll('#categories input:checked')].map(x=>x.value);
+  $('meaningModePanel').classList.toggle('hidden',!(selected.length===1 && selected[0]==='字義'));
+  const mode=currentMeaningMode(selected);
+  let availablePool=selected.length===1&&selected[0]==='成語' ? buildIdiomQuestions(document.querySelector('input[name="idiomMode"]:checked')?.value||'definition') : bank.filter(q=>selected.includes(q.category));
+  if(selected.length===1&&selected[0]==='字義'&&mode!=='short') availablePool=eligibleMeaningPool(mode,availablePool);
+  availablePool=filterByFamiliarity(availablePool);
+  const available=availablePool.length;
+  $('availableCount').textContent=mode==='short'
+    ?`目前選取範圍有 ${available} 題。`
+    :`目前符合此測驗方式的題目有 ${available} 題，不會混入簡答題。`;
+  const limit=$('questionLimit');limit.max=String(Math.max(available,1));
+  if(Number(limit.value)>available) limit.value=available||'';
+}
+function shuffle(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function quotedChar(q){
+  const m=(q.prompt||'').match(/[「『]([^」』]{1,2})[」』]/);
+  return m?m[1]:'';
+}
+function meaningIdentity(q){
+  // 多選 2 以題庫的「標準字義」判斷，不使用 keys；keys 只供簡答接受同義答案，可能同時含有不同義項。
+  const raw=String(q.answer||'').replace(/^[^：:]+[：:]/,'').trim();
+  return raw.replace(/[，,、。；;\s]/g,'');
+}
+function sameMeaningKeys(a,b){
+  const ma=meaningIdentity(a), mb=meaningIdentity(b);
+  return Boolean(ma&&mb&&ma===mb);
+}
+function buildMeaningChoice(q,pool){
+  const ch=quotedChar(q);
+  // 意思選字的五個選項必須全部考同一個字，不能混入其他字（例如「去」不能混入「遺」）。
+  const sameCharPool=pool.filter(x=>quotedChar(x)===ch);
+  const correctPool=sameCharPool.filter(x=>sameMeaningKeys(x,q));
+  const wrongPool=sameCharPool.filter(x=>x.id!==q.id&&!sameMeaningKeys(x,q));
+  let chosen=shuffle(correctPool);
+  if(!chosen.some(x=>x.id===q.id)) chosen.unshift(q);
+  chosen=chosen.slice(0,5);
+  const options=chosen.concat(shuffle(wrongPool).slice(0,5-chosen.length));
+  if(options.length<5) return {...q,type:'short'};
+  const shuffled=shuffle(options);
+  const correctOptions=shuffled.filter(x=>sameMeaningKeys(x,q)).map(x=>x.prompt);
+  return {id:q.id,category:q.category,type:'choice',kind:'meaningChoice',
+    prompt:`下列哪幾句中的「${ch}」意義為「${q.answer.replace(/^.*?：/,'')}」？`,
+    options:shuffled.map(x=>x.prompt),correctOptions,
+    answer:`正確答案：${correctOptions.join('；')}；字義：${q.answer}`,source:q.source};
+}
+function buildSameMeaning(q,pool){
+  const ch=quotedChar(q);
+  // 每一組前後句都限定為同一個考點字；只比較題庫標示的標準字義。
+  const related=pool.filter(x=>x.id!==q.id&&quotedChar(x)===ch);
+  if(!ch||!related.length) return {...q,type:'short'};
+  const items=[q,...related];
+  const pairs=[];
+  const seen=new Set();
+  for(let i=0;i<items.length;i++){
+    for(let j=i+1;j<items.length;j++){
+      const signature=[String(items[i].id),String(items[j].id)].sort().join('|');
+      if(seen.has(signature)) continue;
+      seen.add(signature);
+      pairs.push({a:items[i],b:items[j],correct:sameMeaningKeys(items[i],items[j])});
+    }
+  }
+  const correctPairs=shuffle(pairs.filter(p=>p.correct));
+  const wrongPairs=shuffle(pairs.filter(p=>!p.correct));
+  // 五個選項必須同時包含「字義相同」與「字義不同」，避免整題只有單一判斷方向。
+  if(!correctPairs.length||!wrongPairs.length||pairs.length<5) return {...q,type:'short'};
+  const correctCount=Math.min(4,correctPairs.length,5-1);
+  let chosen=correctPairs.slice(0,correctCount);
+  chosen=chosen.concat(wrongPairs.slice(0,5-chosen.length));
+  if(chosen.length<5){
+    chosen=chosen.concat(correctPairs.slice(correctCount,correctCount+(5-chosen.length)));
+  }
+  if(chosen.length!==5||!chosen.some(p=>p.correct)||!chosen.some(p=>!p.correct)) return {...q,type:'short'};
+  const options=shuffle(chosen).map(p=>({
+    text:`${p.a.prompt}／${p.b.prompt}`,correct:p.correct
+  }));
+  const correctOptions=options.filter(x=>x.correct).map(x=>x.text);
+  return {id:q.id,category:q.category,type:'choice',kind:'sameMeaning',
+    prompt:`下列「${ch}」字，哪些選項前後字義相同？`,
+    options:options.map(x=>x.text),correctOptions,
+    answer:'正確答案：'+correctOptions.join('；'),
+    source:'例句皆取自現有字義題庫'};
+}
+function idiomQuizMeaning(item){
+  const term=item.term||'';
+  let meaning=(item.meaning||'').trim();
+  // 測驗只呈現成語的核心義；典故背景仍完整保留在讀書庫。
+  const quotedTerm=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const trailingUse=new RegExp(`後(?:亦)?用「${quotedTerm}」(比喻|形容|指|泛指)?`);
+  const trailingMatch=meaning.match(trailingUse);
+  if(trailingMatch){
+    const verb=trailingMatch[1]||'比喻';
+    meaning=verb+meaning.slice(trailingMatch.index+trailingMatch[0].length).trim();
+  }else{
+    const markers=['用以比喻','後多用「'+term+'」','「'+term+'」指','「'+term+'」比喻'];
+    let cut=-1, marker='';
+    for(const m of markers){const at=meaning.lastIndexOf(m);if(at>cut){cut=at;marker=m;}}
+    if(cut>=0){
+      meaning=meaning.slice(cut+marker.length).trim();
+      if(marker==='用以比喻') meaning='比喻'+meaning;
+      else if(marker.endsWith('指')) meaning='指'+meaning;
+      else if(marker.endsWith('比喻')) meaning='比喻'+meaning;
+    }else{
+      const candidates=['比喻','形容','泛指'];
+      let at=-1;
+      for(const m of candidates) at=Math.max(at,meaning.lastIndexOf(m));
+      if(at>0) meaning=meaning.slice(at).trim();
+    }
+  }
+  return meaning.replace(/^「[^」]+」(?:指|意謂)/,'').replace(/^後用「[^」]+」/,'').trim();
+}
+function buildIdiomQuestions(kind){
+  const out=[];
+  if(kind==='definition'){
+    idiomBank.forEach((x,i)=>{
+      const correctMeaning=idiomQuizMeaning(x);
+      const distractors=shuffle(idiomBank.filter((_,j)=>j!==i)).slice(0,3).map(y=>idiomQuizMeaning(y));
+      const opts=shuffle([correctMeaning,...distractors]);
+      out.push({id:'idiom-d-'+i,category:'成語',type:'choice',singleChoice:true,prompt:`「${x.term}」的意思是？`,options:opts,correctOptions:[correctMeaning],answer:`正確答案：${correctMeaning}`,source:x.source||''});
+    });
+  }else if(kind==='fill'){
+    idiomFillSentences.forEach((x,i)=>{
+      const distractors=shuffle(idiomBank.filter(y=>y.term!==x[1])).slice(0,3).map(y=>y.term);
+      const opts=shuffle([x[1],...distractors]);
+      const source=idiomBank.find(y=>y.term===x[1])?.source||'';
+      out.push({id:'idiom-f-'+i,category:'成語',type:'choice',singleChoice:true,prompt:x[0],options:opts,correctOptions:[x[1]],answer:`正確答案：${x[1]}`,source});
+    });
+  }else{
+    idiomUsageQuestions.forEach((x,i)=>{
+      const opts=x.opts.map((v,j)=>`${String.fromCharCode(65+j)}. ${v}`);
+      const correctText=x.opts[x.correct]||'';
+      const source=idiomBank.find(y=>correctText.includes(y.term))?.source||'';
+      out.push({id:'idiom-u-'+i,category:'成語',type:'choice',singleChoice:true,prompt:x.q,options:opts,correctOptions:[opts[x.correct]],answer:`正確答案：${String.fromCharCode(65+x.correct)}`,source});
+    });
+  }
+  return out;
+}
+function startQuiz(){
+  const selected=[...document.querySelectorAll('#categories input:checked')].map(x=>x.value);
+  meaningMode=currentMeaningMode(selected);
+  const idiomMode=document.querySelector('input[name="idiomMode"]:checked')?.value||'definition';
+  let pool=selected.length===1&&selected[0]==='成語'
+    ? buildIdiomQuestions(idiomMode)
+    : bank.filter(q=>selected.includes(q.category));
+  if(selected.length===1&&selected[0]==='字義'&&meaningMode!=='short') pool=eligibleMeaningPool(meaningMode,pool);
+  pool=filterByFamiliarity(pool);
+  if(!pool.length){alert('目前選取的類別沒有符合條件的題目，請重新選擇。');return}
+  const requested=$('questionLimit').value.trim();
+  const count=requested?Number(requested):pool.length;
+  if(!Number.isInteger(count)||count<1){alert('請輸入有效的作答題數。');return}
+  if(count>pool.length){alert(`目前符合條件的題目只有 ${pool.length} 題，請輸入不超過此數量的題數。`);return}
+  pool=shuffle(pool).slice(0,count);
+  if(selected.length===1&&selected[0]==='字義'&&meaningMode==='meaningChoice') pool=pool.map(q=>buildMeaningChoice(q,bank.filter(x=>x.category==='字義')));
+  if(selected.length===1&&selected[0]==='字義'&&meaningMode==='sameMeaning') pool=pool.map(q=>buildSameMeaning(q,bank.filter(x=>x.category==='字義')));
+  session=shuffle(pool);
+  mode=document.querySelector('input[name="mode"]:checked').value;
+  answers=[];retryAnswers=[];retryList=[];index=0;stage='main';
+  $('setup').classList.add('hidden');$('results').classList.add('hidden');$('quiz').classList.remove('hidden');$('backConfirm').classList.add('hidden');
+  renderQuestion();
+}
+function isCorrect(q,a){
+  if(q.type==='choice'){
+    const selected=Array.isArray(a)?a.slice().sort():[];
+    const correct=(q.correctOptions||[]).slice().sort();
+    return selected.length===correct.length&&selected.every((v,i)=>v===correct[i]);
+  }
+  const v=(a||'').replace(/\s/g,'').toLowerCase();
+  return (q.keys||[]).some(k=>v.includes(k.replace(/\s/g,'').toLowerCase()));
+}
+function currentQuestion(){return stage==='retry'?session[retryList[index]]:session[index]}
+function currentAnswer(){return stage==='retry'?retryAnswers[index]:answers[index]}
+function renderQuestion(){
+  const q=currentQuestion(),total=stage==='retry'?retryList.length:session.length;
+  $('quizCategory').textContent=q.category;$('quizCount').textContent=`${index+1} / ${total}`;
+  $('progressBar').style.width=`${(index+1)/total*100}%`;$('questionText').textContent=q.prompt;
+  $('questionSource').textContent=q.category!=='成語'&&q.source?'出處：'+q.source:'';
+  refreshQuizFamiliarity();
+  $('answerArea').classList.remove('hidden');$('revealArea').classList.add('hidden');
+  $('userAnswer').value='';
+  if(q.type==='choice'){
+    $('shortAnswerArea').classList.add('hidden');$('choiceArea').classList.remove('hidden');
+    $('choiceArea').innerHTML=(q.singleChoice?'':'<div class="choice-hint">多選（1-5個答案）</div>')+q.options.map((opt,i)=>`<label class="choice-option"><input type="${q.singleChoice?'radio':'checkbox'}" name="choiceAnswer" value="${esc(opt)}"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span class="choice-text">${esc(opt)}</span></label>`).join('');
+    $('choiceArea').querySelectorAll('input[name="choiceAnswer"]').forEach(input=>input.addEventListener('change',()=>{if(q.singleChoice){$('choiceArea').querySelectorAll('.choice-option').forEach(label=>label.classList.remove('selected'));}input.closest('.choice-option').classList.toggle('selected',input.checked);}));
+  }else{
+    $('shortAnswerArea').classList.remove('hidden');$('choiceArea').classList.add('hidden');
+  }
+  $('submitBtn').disabled=false;
+  $('submitBtn').textContent='送出答案';
+  if(q.type!=='choice') $('userAnswer').focus();
+}
+function submitAnswer(){
+  const q=currentQuestion();
+  const val=q.type==='choice'?[...document.querySelectorAll('input[name="choiceAnswer"]:checked')].map(x=>x.value):$('userAnswer').value.trim();
+  if(q.type==='choice'&&(!val.length||val.length>5)){alert('請選擇 1～5 個答案。');return}
+  if(q.type!=='choice'&&!val){alert('請先輸入答案。');return}
+  $('submitBtn').disabled=true;
+  if(stage==='main'){
+    answers[index]=val;
+    recordAnswer(q,val);
+    if(mode==='immediate'){showReveal();}else{advanceMain();}
+  }else{
+    retryAnswers[index]=val;advanceRetry();
+  }
+}
+function answerDisplay(value){
+  if(Array.isArray(value)) return value.map(x=>`<div>${esc(x)}</div>`).join('');
+  return esc(value);
+}
+function referenceDisplay(q){
+  let answer='';
+  if(q.type==='choice' && Array.isArray(q.correctOptions)){
+    const letters=['A','B','C','D','E'];
+    answer=q.correctOptions.map(x=>{
+      const i=q.options.indexOf(x);
+      const label=i>=0?`${letters[i]}. `:'';
+      return `<div>${label}${esc(x)}</div>`;
+    }).join('');
+  }else answer=esc(q.answer);
+  const source=q.category==='成語'&&q.source?`<div class="reading-source" style="margin-top:7px">出處：${esc(q.source)}</div>`:'';
+  return answer+source;
+}
+function showReveal(){
+  const q=currentQuestion(),a=currentAnswer(),ok=isCorrect(q,a);
+  $('answerArea').classList.add('hidden');$('revealArea').classList.remove('hidden');
+  const isLast = index === session.length - 1;
+  $('revealArea').innerHTML=`<div class="result"><b class="${ok?'correct':'wrong'}">${ok?'回答正確':'回答錯誤'}</b><div class="small" style="margin-top:7px">你的答案：${answerDisplay(a)}</div><div class="answer">參考答案：${referenceDisplay(q)}</div></div><button type="button" class="primary" id="continueBtn">${isLast?'結束作答':'下一題'}</button>`;
+  $('continueBtn').onclick = isLast ? finishMain : advanceMain;
+}
+function advanceMain(){
+  if(index<session.length-1){index++;renderQuestion();return}
+  finishMain();
+}
+function finishMain(){
+  retryList=session.map((q,i)=>i).filter(i=>!isCorrect(session[i],answers[i]));
+  showMainResults();
+}
+function showMainResults(){
+  stage='results';
+  $('quiz').classList.add('hidden');
+  $('results').classList.remove('hidden');
+  const wrongMarkup=retryList.length
+    ? retryList.map((q,i)=>`<div class="question-item"><div class="row"><b>錯題 ${i+1}</b><span class="pill wrong">待重測</span></div><div style="margin:8px 0">${esc(session[q].prompt)}</div><div class="small">你的答案：${answerDisplay(answers[q]||'未作答')}</div><div class="answer">參考答案：${referenceDisplay(session[q])}</div></div>`).join('')
+    : '<p class="correct"><b>全部答對，沒有錯題！</b></p>';
+  $('results').innerHTML=`<h2>作答完成</h2><p>本次共 ${session.length} 題，答錯 ${retryList.length} 題。</p><h3>錯題整理</h3>${wrongMarkup}${retryList.length?'<button class="primary" id="retryStart">錯題重測</button>':''}<div class="actions"><button class="ghost" id="backButton">返回練習設定</button></div>`;
+  if(retryList.length)$('retryStart').addEventListener('click',startRetry);
+  $('backButton').addEventListener('click',backSetup);
+}
+function startRetry(){stage='retry';index=0;retryAnswers=[];$('results').classList.add('hidden');$('quiz').classList.remove('hidden');renderQuestion()}
+function advanceRetry(){if(index<retryList.length-1){index++;renderQuestion();return}showRetryResults()}
+function showRetryResults(){
+  $('quiz').classList.add('hidden');$('results').classList.remove('hidden');
+  const remaining=retryList.filter((q,i)=>!isCorrect(session[q],retryAnswers[i]));
+  $('results').innerHTML=`<h2>錯題重測結果</h2>${retryList.map((q,i)=>`<div class="question-item"><div class="row"><b>原第 ${q+1} 題</b><span class="pill ${isCorrect(session[q],retryAnswers[i])?'correct':'wrong'}">${isCorrect(session[q],retryAnswers[i])?'答對':'仍答錯'}</span></div><div>${esc(session[q].prompt)}</div><div class="small">重測答案：${answerDisplay(retryAnswers[i])}</div><div class="answer">參考答案：${referenceDisplay(session[q])}</div></div>`).join('')}<p><b>仍需複習：${remaining.length} 題</b></p>${remaining.length?'<button class="primary" id="repeatButton">再次重測未答對題目</button>':'<p class="correct"><b>錯題已全部答對！</b></p>'}<div class="actions"><button class="ghost" id="backButton">返回練習設定</button></div>`;
+  retryList=remaining;
+  if(remaining.length)$('repeatButton').addEventListener('click',repeatRemaining);
+  $('backButton').addEventListener('click',backSetup);
+}
+function repeatRemaining(){index=0;retryAnswers=[];$('results').classList.add('hidden');$('quiz').classList.remove('hidden');renderQuestion()}
+function confirmQuizBack(){
+  $('backConfirm').classList.remove('hidden');
+}
+function cancelQuizBack(){
+  $('backConfirm').classList.add('hidden');
+}
+function backSetup(){$('results').classList.add('hidden');$('quiz').classList.add('hidden');$('backConfirm').classList.add('hidden');$('setup').classList.remove('hidden');stage='main';index=0;updateCount()}
+function hideTopScreens(){['subjectHome','socialHome','geographyHome','socialPlaceholder','geographyPlaceholder'].forEach(id=>$(id).classList.add('hidden'))}
+function enterChinese(){hideTopScreens();$('chineseHeader').classList.remove('hidden');$('chineseMain').classList.remove('hidden');showPage('practice')}
+function enterSocial(){hideTopScreens();$('socialHome').classList.remove('hidden');$('chineseHeader').classList.add('hidden');$('chineseMain').classList.add('hidden')}
+function enterGeography(){hideTopScreens();$('geographyHome').classList.remove('hidden')}
+function backToSubjects(){hideTopScreens();$('chineseHeader').classList.add('hidden');$('chineseMain').classList.add('hidden');$('subjectHome').classList.remove('hidden')}
+function openSocialSubject(name){$('socialPlaceholderTitle').textContent=name;hideTopScreens();$('socialPlaceholder').classList.remove('hidden')}
+function openGeographyType(name){$('geographyPlaceholderTitle').textContent='地理・'+name;hideTopScreens();$('geographyPlaceholder').classList.remove('hidden')}
+init();
+
+const civicQuestions = [
+{n:1,kind:'單選',q:'柳樹能彎，匯率就該大幅波動嗎？我國作為一開放型經濟體，資本的國際移動已成為決定匯率高低的關鍵因素。下列相關評述何者較為適合？',o:['A．為維持對外幣值的購買力穩定，央行將對市場適度調節','B．高波動的匯率具強機動性，利於國家金融體系穩定發展','C．緊要情況下，央行將藉外匯存底來干預國內的外匯市場','D．大量熱錢湧入國內市場時，央行將以貨幣政策調降匯率'],a:'C',e:'管理浮動匯率：平時由供需決定；遇到過度波動時，央行可買賣外匯，減緩波動。'},
+{n:2,kind:'單選',q:'受疫情影響而導致的失業狀況，屬於哪一種失業類型？（題組背景：疫情使觀光、餐飲業受創，國外需求下降，部分製造業也受到波及。）',o:['A．摩擦性失業','B．結構性失業','C．循環性失業','D．轉換型失業'],a:'C',e:'旅客與訂單減少，企業因景氣衰退而減產、縮減用人，屬於循環性失業。'},
+{n:3,kind:'單選',q:'承「破窗謬論」情境，假設玻璃工人所獲得的收入小於麵包店店主、鞋店營業的損失，代表整體社會的財富縮水。在其他條件不變下，可貸資金市場中將發生何種變化？',o:['A．利率下降、借貸總額上升','B．利率上升、借貸總額下降','C．利率下降、借貸總額下降','D．利率上升、借貸總額上升'],a:'B',e:'家戶財富縮水，可用來儲蓄、出借的資金減少，資金供給線左移；均衡利率上升、借貸總額下降。'},
+{n:4,kind:'單選',q:'熊國中央銀行近期推動若干政策，使國內資金大幅變動。圖中資金需求線 D 不動，供給線由 S₀ 右移至 S₁，均衡利率由 3% 降至 2%，借貸總額由 500 萬元增至 700 萬元。下列何者可能是其推行之政策？',o:['A．降低到期票據貼現率','B．在公開市場買入公債','C．調降購屋貸款之利率','D．提升法定存款準備率'],a:'B',e:'央行買入公債，資金流入市場，使可供貸出的資金增加，資金供給線右移。'},
+{n:5,kind:'單選',q:'天鵝國因貿易繁盛，大量投資資金不斷湧入國內，使整體物價水準不斷攀升。央行將法定存款準備率由 1% 調高至 2%，並輔以調整重貼現率政策。根據題文，央行期望達到下列哪一幅圖所示的目標？',o:['A．圖示 A（原卷圖）','B．圖示 B（原卷圖）','C．圖示 C（原卷圖）','D．圖示 D（原卷圖）'],a:'A',e:'提高存款準備率會減少銀行可貸資金，貸款供給線左移；均衡利率上升、貸款數量下降。原卷此題選項為圖示。'},
+{n:6,kind:'單選',q:'電影院改用數位放映，傳統膠卷放映師失去工作，得先學會操作新設備。下列哪個人的失業原因最相似？',o:['A．小恩離職搬家，正在比較兩份工作','B．人工收費亭改為電子收費，原收費員缺少新職缺所需技能','C．冬季結束，滑雪場教練暫時沒有工作','D．景氣衰退，各家工廠同時裁員']},
+{n:7,kind:'單選',q:'阿禾借了 80 萬元經營錄音室，年利率 4%。第一年扣除其他成本後，支付利息前的報酬率為 15%。付完利息，這筆投資賺了多少？',o:['A．3.2 萬元','B．12 萬元','C．15.2 萬元','D．8.8 萬元']},
+{n:8,kind:'單選',q:'海島國的央行發行新版紙鈔，回收部分流通中的現金以抑制通膨，並監看跨行付款是否順暢。下列哪組職能都能從文中看出？',o:['A．發行貨幣、管理外匯、提供銀行融資','B．調節貨幣數量、代理國庫、管理外匯','C．發行貨幣、調節貨幣數量、維護金融穩定','D．代理國庫、維護金融穩定、提供銀行融資']},
+{n:9,kind:'單選',q:'政府讓企業購買節能設備時可以抵稅。印刷廠預期換機後的稅後收益會提高。若其他條件不變，最可能出現什麼變化？',o:['A．在相同利率下，廠商想借的金額減少','B．借款金額相同時，廠商願付的最高利率提高','C．廠商的資金需求線向左移動','D．家戶的資金供給線因廠商抵稅而向右移動']},
+{n:10,kind:'單選',q:'小岑想工作，也能立刻上班。她連續半年求職都碰壁，認為找不到工作，最近兩個月已停止求職。現在應如何歸類？',o:['A．她是怯志工作者，列入非勞動力','B．她仍想工作，列入失業人口','C．她曾找過工作，列入就業人口','D．她屬摩擦性失業，列入勞動力']},
+{n:11,kind:'單選',q:'某國物價持續上漲。央行希望直接從公開市場收回資金，應採取哪一項措施？',o:['A．向銀行買進公債','B．降低重貼現率','C．降低法定存款準備率','D．在公開市場賣出公債']},
+{n:12,kind:'單選',q:'銀行吸收 60 萬元一年期存款，年利率 2%，再將同額資金以年利率 5% 貸給花店一年。花店付息前賺了 9 萬元。忽略其他費用，下列何者錯誤？',o:['A．銀行的利差收益是 3 萬元','B．存戶可領到 1.2 萬元利息','C．花店應支付 3 萬元利息','D．花店付息後淨賺 6 萬元']},
+{n:13,kind:'單選',q:'小安整理銀行業務時，把一項一般商業銀行對民眾提供的服務列入央行工作。她應刪除哪一項？',o:['A．保管國家外匯存底','B．在銀行資金短缺時提供融通','C．替上班族開立薪資轉帳帳戶','D．發行國內流通的紙鈔']},
+{n:14,kind:'單選',q:'景氣轉差，家具訂單減少。假設家具業的勞動供給不變，薪資可自由調整，工廠減產會帶來什麼影響？',o:['A．勞動供給減少，均衡薪資上升','B．勞動需求增加，均衡就業量上升','C．員工只要減班，就一定列為失業人口','D．勞動需求減少，均衡薪資與就業量都下降']},
+{n:15,kind:'單選',q:'博物館展出兩份舊規章。早期規章禁止借款時收取任何利息，後期規章允許收息，但年利率不得超過 8%。從中可看出什麼變化？',o:['A．政府從允許收息改為禁止收息','B．政府從禁止收息改為設定利率上限','C．後期規章取消了利率管制','D．後期規章要求借款利率至少為 8%']},
+{n:16,kind:'單選',q:'某市有 15 歲以上民間人口 50 萬人，其中 36 萬人有工作，另有 4 萬人沒有工作、正積極求職且能立刻上班。其餘皆為非勞動力。失業率與勞動參與率依序是多少？',o:['A．8%、72%','B．10%、72%','C．10%、80%','D．8%、80%']},
+{n:17,kind:'單選',q:'某國央行對商業銀行存放在央行的部分資金收費，讓這部分存款的利率變成負數。這項政策可能產生哪種效果？',o:['A．鼓勵銀行放款，也可能推升資產價格','B．鼓勵銀行將更多閒置資金存回央行','C．直接使所有房貸戶都能向銀行領取利息','D．提高銀行存放這部分資金的利息收入']},
+{n:18,kind:'單選',q:'一位研究者整理港口城市的百年紀錄，把借款利率、借貸規章和政府振興產業的措施按年份排在一起。這些資料最適合用來研究什麼？',o:['A．哪一個年代居民最重視儲蓄','B．哪一場戰爭造成最多人員傷亡','C．各家庭之間的財富差距有多大','D．政府的經濟政策與利率變化有何關聯']},
+{n:19,kind:'單選',q:'多家物流公司預期網購量將持續成長，打算借款擴建倉庫。若資金供給不變，市場會如何變化？',o:['A．資金供給增加，均衡利率下降','B．資金需求減少，均衡利率下降','C．資金需求增加，均衡利率上升','D．資金需求不變，只沿原需求線移動']},
+{n:20,kind:'單選',q:'海邊小鎮的餐飲業原本均衡時薪為 200 元。政府把最低時薪訂為 230 元。依競爭市場模型，若供需曲線都不變，最可能發生什麼事？',o:['A．想工作的人數增加，店家願僱用的人數減少','B．想工作的人數減少，店家願僱用的人數增加','C．店家與求職者都會增加，市場仍維持均衡','D．最低工資屬價格上限，店家不能付超過 230 元']},
+{n:21,kind:'單選',q:'兩地同年的 GDP 都換算成美元。甲地按市場匯率換算為 600 億，按購買力平價換算為 500 億。乙地分別為 360 億、450 億。哪一項的物價比較和政策方向都正確？',o:['A．乙地物價較高，央行買進債券可能推升物價','B．甲地物價較高，寬鬆貨幣政策可能推升物價','C．甲地物價較高，央行賣出債券通常會推升物價','D．乙地物價較高，提高存款準備率通常會推升物價']},
+{n:22,kind:'單選',q:'景氣低迷，許多工廠暫緩添購設備。央行想降低銀行取得資金的成本，鼓勵企業借款。下列哪一項最符合目的？',o:['A．提高法定存款準備率','B．在公開市場賣出債券','C．調降重貼現率','D．政府縮減公共建設支出']},
+{n:23,kind:'單選',q:'某國央行連續多月大量買進長期債券。房屋供給短期難以增加。下列哪一條推論最能說明房價上漲的可能原因？',o:['A．銀行可貸資金減少，購屋人更容易貸款','B．市場利率上升，購屋人借款成本降低','C．房貸利率下降，購屋需求因而減少','D．市場資金增加，房貸成本降低，購屋需求增加']},
+{n:24,kind:'多選',q:'就業中心收到三類求助。有人剛搬家找不到職缺資訊，有人因工廠改用新技術而失業，另有人因全國景氣衰退被裁員。哪些建議能直接處理對應的問題？',o:['A．替剛搬家的人提供附近職缺與面試資訊','B．把剛搬家者的資訊不足歸為循環性失業','C．只公布更多職缺，就能補足新技術所需的技能','D．為失去舊職務的工人提供新設備操作訓練','E．景氣衰退時增加公共建設支出，帶動就業']},
+{n:25,kind:'多選',q:'校刊介紹某國的貨幣制度。該國由央行專責發行法定貨幣，國幣具有無限法償效力。下列哪些說明正確？',o:['A．只要取得銀行執照，商業銀行就能自行發行國幣紙鈔','B．以國幣清償已到期的一般金錢債務，法償效力不受金額大小限制','C．央行買入公債，可向市場挹注資金','D．央行調高重貼現率，銀行向央行借款的成本會降低','E．央行可透過調節貨幣供給或利率來穩定物價']}
+];
+function renderCivicQuestions(){const el=document.getElementById('civicQuestionList');if(el.dataset.ready)return;el.dataset.ready='1';el.innerHTML=civicQuestions.map(x=>`<article class="civic-q" data-q="${x.n}"><span class="pill">第 ${x.n} 題｜${x.kind}</span><h3>${x.q}</h3><div class="civic-options">${x.o.map((opt,i)=>`<button type="button" class="civic-option" data-value="${opt.charAt(0)}" onclick="toggleCivicOption(this,${x.n},${x.kind==='多選'})"><span class="choice-letter">${opt.charAt(0)}</span><span>${opt.slice(2).trim()}</span></button>`).join('')}</div><button class="civic-submit" onclick="submitCivic(${x.n})">送出答案</button><div class="civic-feedback hidden"></div>${x.e?`<details class="civic-answer"><summary>查看原卷解答與解析</summary><p><b>答案：</b>${x.a}</p><p>${x.e}</p></details>`:''}</article>`).join('');}
+function toggleCivicOption(btn,n,multi){const card=btn.closest('.civic-q');if(!multi)card.querySelectorAll('.civic-option').forEach(b=>b.classList.remove('selected'));btn.classList.toggle('selected');}
+function submitCivic(n){const q=civicQuestions.find(x=>x.n===n),card=document.querySelector(`.civic-q[data-q="${n}"]`),chosen=[...card.querySelectorAll('.civic-option.selected')].map(b=>b.dataset.value),feedback=card.querySelector('.civic-feedback');if(!chosen.length){alert('請先選擇答案。');return}feedback.classList.remove('hidden');if(q.a){const right=q.a.split(/[、,，\s]+/).filter(Boolean).sort().join('');const yours=chosen.slice().sort().join('');feedback.textContent=(right===yours?'答對。':'答錯。')+' 參考答案：'+q.a+(q.e?'。'+q.e:'');}else{feedback.textContent='已記錄作答。這題目前尚未提供標準答案，暫不判定對錯。';}}
+
+
+function previewChooseCategory(name){document.querySelectorAll('.practice-category').forEach(b=>b.classList.toggle('active',b.textContent.trim()===name));document.querySelectorAll('#categories input').forEach(x=>x.checked=(x.value===name));document.getElementById('previewSelection').textContent='';updateCount();document.getElementById('meaningModePanel').classList.toggle('hidden',name!=='字義');document.getElementById('idiomModePanel').classList.toggle('hidden',name!=='成語');}
+</script>
+</body></html>
